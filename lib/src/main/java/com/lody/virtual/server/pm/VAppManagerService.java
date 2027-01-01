@@ -366,29 +366,18 @@ public class VAppManagerService extends IAppManager.Stub {
     }
 
     @Override
-    public boolean clearPackageAsUser(int userId, String packageName) throws RemoteException {
-        if (!VUserManagerService.get().exists(userId)) {
+    public synchronized boolean clearPackageAsUser(int userId, String packageName) {
+        PackageSetting ps = PackageCacheManager.getSetting(packageName);
+        if (ps == null || !VUserManagerService.get().exists(userId) || !ps.isInstalled(userId)) {
             return false;
         }
-        PackageSetting ps = PackageCacheManager.getSetting(packageName);
-        if (ps != null) {
-            int[] userIds = getPackageInstalledUsers(packageName);
-            if (!ArrayUtils.contains(userIds, userId)) {
-                return false;
-            }
-            if (userIds.length == 1) {
-                clearPackage(packageName);
-            } else {
-                // Just hidden it
-                VActivityManagerService.get().killAppByPkg(packageName, userId);
-                ps.setInstalled(userId, false);
-                mPersistenceLayer.save();
-                FileUtils.deleteDir(VEnvironment.getDataUserPackageDirectory(userId, packageName));
-                FileUtils.deleteDir(VEnvironment.getVirtualPrivateStorageDir(userId, packageName));
-            }
-            return true;
-        }
-        return false;
+        // Reset only this instance. Clearing data must never change install state.
+        VActivityManagerService.get().killAppByPkg(packageName, userId);
+        boolean internal = FileUtils.deleteDir(VEnvironment.getDataUserPackageDirectory(userId, packageName));
+        boolean external = FileUtils.deleteDir(VEnvironment.getVirtualPrivateStorageDir(userId, packageName));
+        ps.setLaunched(userId, false);
+        mPersistenceLayer.save();
+        return internal && external;
     }
 
     @Override
@@ -447,6 +436,7 @@ public class VAppManagerService extends IAppManager.Stub {
                 FileUtils.deleteDir(VEnvironment.getVirtualPrivateStorageDir(id, packageName));
             }
             PackageCacheManager.remove(packageName);
+            mPersistenceLayer.save();
         } catch (Exception e) {
             e.printStackTrace();
         } finally {

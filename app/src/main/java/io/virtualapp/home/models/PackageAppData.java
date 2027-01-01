@@ -12,6 +12,7 @@ import com.lody.virtual.remote.InstalledAppInfo;
  */
 public class PackageAppData implements AppData {
 
+    public final int userId;
     public String packageName;
     public String name;
     public Drawable icon;
@@ -21,14 +22,30 @@ public class PackageAppData implements AppData {
     public boolean isInstalling;
 
     public PackageAppData(Context context, InstalledAppInfo installedAppInfo) {
+        this.userId = 0;
         this.packageName = installedAppInfo.packageName;
         this.isFirstOpen = !installedAppInfo.isLaunched(0);
-        loadData(context, installedAppInfo.getApplicationInfo(installedAppInfo.getInstalledUsers()[0]));
+        int[] installed = installedAppInfo.getInstalledUsers();
+        if (installed.length > 0) {
+            loadData(context, installedAppInfo.getApplicationInfo(installed[0]));
+        }
     }
 
     public PackageAppData(Context context, ApplicationInfo appInfo) {
+        this.userId = 0;
         this.packageName = appInfo.packageName;
         loadData(context, appInfo);
+    }
+
+    public PackageAppData(PackageAppData base, int userId, boolean firstOpen) {
+        this.userId = userId;
+        packageName = base.packageName;
+        isFirstOpen = firstOpen;
+        name = base.name + " [" + (userId + 1) + "]";
+        icon = base.icon;
+        if (icon != null && icon.getConstantState() != null) {
+            icon = icon.getConstantState().newDrawable();
+        }
     }
 
     private void loadData(Context context, ApplicationInfo appInfo) {

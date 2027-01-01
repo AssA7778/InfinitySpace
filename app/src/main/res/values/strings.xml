@@ -20,6 +20,9 @@
     <string name="wifi_status">Wifi Status</string>
     <string name="config_device_info">Device Info</string>
     <string name="about">About</string>
+    <string name="clone_action_failed">Could not complete the operation</string>
+    <string name="clone_cleared">App data cleared</string>
+    <string name="clone_stopped">Stop requested</string>
     <string name="clone_apps">Clone Apps</string>
     <string name="install_from_external">Install from file</string>
     <string name="external_storage">External Storage</string>

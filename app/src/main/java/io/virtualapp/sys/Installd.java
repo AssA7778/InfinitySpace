@@ -25,9 +25,7 @@ import io.virtualapp.R;
 import io.virtualapp.VCommends;
 import io.virtualapp.XApp;
 import io.virtualapp.abs.ui.VUiKit;
-import io.virtualapp.home.models.AppData;
 import io.virtualapp.home.models.AppInfoLite;
-import io.virtualapp.home.models.MultiplePackageAppData;
 import io.virtualapp.home.models.PackageAppData;
 import io.virtualapp.home.repo.PackageAppDataStorage;
 
@@ -37,7 +35,7 @@ import io.virtualapp.home.repo.PackageAppDataStorage;
 public class Installd {
 
     public interface UpdateListener {
-        void update(AppData model);
+        void update(PackageAppData model);
 
         void fail(String msg);
     }
@@ -69,7 +67,6 @@ public class Installd {
                         break;
                     }
                 }
-                addResult.userId = nextUserId;
 
                 if (VUserManager.get().getUserInfo(nextUserId) == null) {
                     // user not exist, create it automatically.
@@ -78,7 +75,9 @@ public class Installd {
                     if (newUserInfo == null) {
                         throw new IllegalStateException();
                     }
+                    nextUserId = newUserInfo.id;
                 }
+                addResult.userId = nextUserId;
                 boolean success = VirtualCore.get().installPackageAsUser(nextUserId, info.packageName);
                 if (!success) {
                     throw new IllegalStateException();
@@ -117,25 +116,15 @@ public class Installd {
             }
         }).done(res -> {
             boolean multipleVersion = addResult.justEnableHidden && addResult.userId != 0;
-            if (!multipleVersion) {
-                PackageAppData data = addResult.appData;
-                data.isInstalling = false;
-                data.isLoading = true;
-
-                if (refreshListener != null) {
-                    refreshListener.update(data);
-                }
-                handleOptApp(data, info.packageName, true, refreshListener);
-            } else {
-                MultiplePackageAppData data = new MultiplePackageAppData(addResult.appData, addResult.userId);
-                data.isInstalling = false;
-                data.isLoading = true;
-
-                if (refreshListener != null) {
-                    refreshListener.update(data);
-                }
-                handleOptApp(data, info.packageName, false, refreshListener);
+            PackageAppData data = multipleVersion
+                    ? new PackageAppData(addResult.appData, addResult.userId, true)
+                    : addResult.appData;
+            data.isInstalling = false;
+            data.isLoading = true;
+            if (refreshListener != null) {
+                refreshListener.update(data);
             }
+            handleOptApp(data, info.packageName, !multipleVersion, refreshListener);
         }).fail(result -> {
             if (refreshListener != null) {
                 refreshListener.fail(result.getMessage());
@@ -145,7 +134,7 @@ public class Installd {
     }
 
 
-    private static void handleOptApp(AppData data, String packageName, boolean needOpt, UpdateListener refreshListener) {
+    private static void handleOptApp(PackageAppData data, String packageName, boolean needOpt, UpdateListener refreshListener) {
         VUiKit.defer().when(() -> {
             long time = System.currentTimeMillis();
             if (needOpt) {
@@ -164,13 +153,8 @@ public class Installd {
                 }
             }
         }).done((res) -> {
-            if (data instanceof PackageAppData) {
-                ((PackageAppData) data).isLoading = false;
-                ((PackageAppData) data).isFirstOpen = true;
-            } else if (data instanceof MultiplePackageAppData) {
-                ((MultiplePackageAppData) data).isLoading = false;
-                ((MultiplePackageAppData) data).isFirstOpen = true;
-            }
+            data.isLoading = false;
+            data.isFirstOpen = true;
             if (refreshListener != null) {
                 refreshListener.update(data);
             }

@@ -88,7 +88,8 @@ public class CloneAppListAdapter extends DragSelectRecyclerViewAdapter<CloneAppL
             }
             mAppList.add(info);
         }
-        notifyDataSetChanged();
+        // Selection indices belong to the previous filtered list.
+        clearSelected();
     }
 
     @Override
@@ -140,7 +141,8 @@ public class CloneAppListAdapter extends DragSelectRecyclerViewAdapter<CloneAppL
 
     @Override
     protected boolean isIndexSelectable(int index) {
-        return mItemEventListener.isSelectable(index);
+        return mAppList != null && index >= 0 && index < mAppList.size()
+                && mItemEventListener.isSelectable(index);
     }
 
     @Override

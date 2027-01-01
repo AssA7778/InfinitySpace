@@ -143,7 +143,7 @@ public class LoadingActivity extends VActivity {
 
         // analyze permission
         try {
-            ApplicationInfo applicationInfo = VPackageManager.get().getApplicationInfo(packageName, 0, 0);
+            ApplicationInfo applicationInfo = VPackageManager.get().getApplicationInfo(packageName, 0, userId);
             int targetSdkVersion = applicationInfo.targetSdkVersion;
             Log.i(TAG, "target package: " + packageName + " targetSdkVersion: " + targetSdkVersion);
 
@@ -155,7 +155,7 @@ public class LoadingActivity extends VActivity {
                 intentToLaunch = intent;
                 userToLaunch = userId;
 
-                PackageInfo packageInfo = VPackageManager.get().getPackageInfo(packageName, PackageManager.GET_PERMISSIONS, 0);
+                PackageInfo packageInfo = VPackageManager.get().getPackageInfo(packageName, PackageManager.GET_PERMISSIONS, userId);
                 String[] requestedPermissions = packageInfo.requestedPermissions;
 
                 Set<String> dangerousPermissions = new HashSet<>();

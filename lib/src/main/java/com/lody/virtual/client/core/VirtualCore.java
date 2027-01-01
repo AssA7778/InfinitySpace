@@ -410,8 +410,9 @@ public final class VirtualCore {
 
     public boolean isPackageLaunchable(String packageName) {
         InstalledAppInfo info = getInstalledAppInfo(packageName, 0);
-        return info != null
-                && getLaunchIntent(packageName, info.getInstalledUsers()[0]) != null;
+        if (info == null) return false;
+        int[] users = info.getInstalledUsers();
+        return users.length > 0 && getLaunchIntent(packageName, users[0]) != null;
     }
 
     public Intent getLaunchIntent(String packageName, int userId) {

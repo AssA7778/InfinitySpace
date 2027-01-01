@@ -29,7 +29,7 @@ import io.virtualapp.R;
 import io.virtualapp.VCommends;
 import io.virtualapp.abs.ui.VUiKit;
 import io.virtualapp.home.LoadingActivity;
-import io.virtualapp.home.models.AppData;
+import io.virtualapp.home.models.PackageAppData;
 import io.virtualapp.home.models.AppInfoLite;
 
 /**
@@ -116,7 +116,7 @@ public class InstallerActivity extends AppCompatActivity {
     private void addApp(AppInfoLite appInfoLite) {
         Installd.addApp(appInfoLite, new Installd.UpdateListener() {
             @Override
-            public void update(AppData model) {
+            public void update(PackageAppData model) {
                 runOnUiThread(() -> {
                             if (model.isInstalling()) {
                                 mProgressText.setVisibility(View.VISIBLE);
@@ -142,7 +142,7 @@ public class InstallerActivity extends AppCompatActivity {
                                         mRight.setVisibility(View.VISIBLE);
                                         mRight.setText(R.string.install_complete_and_open);
                                         mRight.setOnClickListener((vv) -> {
-                                            LoadingActivity.launch(getApplicationContext(), appInfoLite.packageName, 0);
+                                            LoadingActivity.launch(getApplicationContext(), model.packageName, model.userId);
                                             finish();
                                         });
                                     }, 500);

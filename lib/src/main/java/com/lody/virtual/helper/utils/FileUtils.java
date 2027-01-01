@@ -93,37 +93,30 @@ public class FileUtils {
     }
 
     public static boolean deleteDir(File dir) {
-        if (dir == null) {
-            return false;
-        }
-        boolean success = true;
-        if (dir.isDirectory()) {
-            String[] children = dir.list();
-            for (String file : children) {
-                boolean ret = deleteDir(new File(dir, file));
-                if (!ret) {
-                    success = false;
-                }
-            }
-            if (success) {
-                // if all subdirectory are deleted, delete the dir itself.
-                return dir.delete();
-            }
-        }
-        return dir.delete();
+        return deleteDir(dir, null);
     }
 
     public static boolean deleteDir(File dir, Set<File> ignores) {
-        if (dir.isDirectory()) {
-            String[] children = dir.list();
-            for (String file : children) {
-                boolean success = deleteDir(new File(dir, file), ignores);
-                if (!success) {
-                    return false;
-                }
-            }
+        if (dir == null) return false;
+        if (ignores != null && ignores.contains(dir)) return true;
+
+        // VClientImpl links each user's lib directory to the shared package libraries.
+        // Unlink that entry without descending into another instance's files.
+        try {
+            if (isSymlink(dir)) return dir.delete();
+        } catch (IOException e) {
+            return false;
         }
-        return ignores != null && ignores.contains(dir) || dir.delete();
+        if (dir.isDirectory()) {
+            File[] children = dir.listFiles();
+            if (children == null) return false;
+            boolean success = true;
+            for (File child : children) {
+                if (!deleteDir(child, ignores)) success = false;
+            }
+            if (!success) return false;
+        }
+        return dir.delete();
     }
 
     public static boolean deleteDir(String dir) {

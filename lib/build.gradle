@@ -45,4 +45,11 @@ android {
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation "org.lsposed.hiddenapibypass:hiddenapibypass:6.1"
+    testImplementation "junit:junit:4.13.2"
+}
+
+// Compile the framework stubs with their consumers. Incremental javac can
+// otherwise resolve ActivityOptions against android.jar and lose SceneTransitionInfo.
+tasks.withType(JavaCompile).configureEach {
+    options.incremental = false
 }
