@@ -34,6 +34,7 @@ import io.virtualapp.R;
 import io.virtualapp.VCommends;
 import io.virtualapp.home.adapters.HomeAppAdapter;
 import io.virtualapp.home.models.AppData;
+import io.virtualapp.home.models.CloneTarget;
 import io.virtualapp.home.models.PackageAppData;
 import io.virtualapp.home.models.MultiplePackageAppData;
 import io.virtualapp.home.repo.AppRepository;
@@ -104,17 +105,16 @@ public class NewHomeActivity extends AppCompatActivity {
                         }
                         mUiHandler.postDelayed(() -> {
                             appData.isLoading = false;
-                            mAdapter.notifyItemChanged(position);
+                            int current = mAdapter.getData().indexOf(appData);
+                            if (current >= 0) mAdapter.notifyItemChanged(current);
                         }, 3000);
                     }
                 }
             }
 
             @Override
-            public void onAppLongClick(AppData data, int position) {
-                if (data instanceof PackageAppData) {
-                    showAppPopupMenu((PackageAppData) data, position);
-                }
+            public void onAppLongClick(AppData data, View anchor) {
+                showAppPopupMenu(data.getTarget(), anchor);
             }
         });
 
@@ -137,10 +137,7 @@ public class NewHomeActivity extends AppCompatActivity {
     }
 
 
-    private void showAppPopupMenu(PackageAppData appData, int position) {
-        View itemView = mRecyclerView.findViewHolderForAdapterPosition(position) != null
-                ? mRecyclerView.findViewHolderForAdapterPosition(position).itemView
-                : mRecyclerView;
+    private void showAppPopupMenu(CloneTarget appData, View itemView) {
         PopupMenu popup = new PopupMenu(this, itemView);
         popup.getMenuInflater().inflate(R.menu.app_popup_menu, popup.getMenu());
         popup.setOnMenuItemClickListener(item -> {
@@ -159,13 +156,13 @@ public class NewHomeActivity extends AppCompatActivity {
         popup.show();
     }
 
-    private void confirmClearData(PackageAppData appData) {
+    private void confirmClearData(CloneTarget appData) {
         new AlertDialog.Builder(this)
                 .setTitle(R.string.home_menu_clear_title)
                 .setMessage(String.format(getString(R.string.home_menu_clear_content), appData.name))
                 .setPositiveButton(android.R.string.yes, (d, w) -> {
                     try {
-                        if (!VirtualCore.get().clearPackageAsUser(0, appData.packageName)) {
+                        if (!VirtualCore.get().clearPackageAsUser(appData.userId, appData.packageName)) {
                             Toast.makeText(this, R.string.clone_action_failed, Toast.LENGTH_SHORT).show();
                             return;
                         }
@@ -178,13 +175,13 @@ public class NewHomeActivity extends AppCompatActivity {
                 .show();
     }
 
-    private void confirmStopApp(PackageAppData appData) {
+    private void confirmStopApp(CloneTarget appData) {
         new AlertDialog.Builder(this)
                 .setTitle(R.string.home_menu_kill_title)
                 .setMessage(String.format(getString(R.string.home_menu_kill_content), appData.name))
                 .setPositiveButton(android.R.string.yes, (d, w) -> {
                     try {
-                        VirtualCore.get().killApp(appData.packageName, 0);
+                        VirtualCore.get().killApp(appData.packageName, appData.userId);
                         Toast.makeText(this, R.string.reboot_tips_1, Toast.LENGTH_SHORT).show();
                     } catch (Throwable e) {
                         Toast.makeText(this, "Failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
@@ -194,13 +191,13 @@ public class NewHomeActivity extends AppCompatActivity {
                 .show();
     }
 
-    private void confirmUninstall(PackageAppData appData) {
+    private void confirmUninstall(CloneTarget appData) {
         new AlertDialog.Builder(this)
                 .setTitle(R.string.home_menu_delete_title)
                 .setMessage(String.format(getString(R.string.home_menu_delete_content), appData.name))
                 .setPositiveButton(android.R.string.yes, (d, w) -> {
                     try {
-                        if (!VirtualCore.get().uninstallPackageAsUser(appData.packageName, 0)) {
+                        if (!appData.removeFrom(mRepository)) {
                             Toast.makeText(this, R.string.clone_action_failed, Toast.LENGTH_SHORT).show();
                             return;
                         }

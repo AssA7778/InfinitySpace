@@ -8,6 +8,8 @@ import android.graphics.drawable.Drawable;
 
 public interface AppData {
 
+    CloneTarget getTarget();
+
     boolean isInstalling();
 
     boolean isLoading();

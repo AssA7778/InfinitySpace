@@ -40,3 +40,4 @@ obj/
 proguard/mapping.txt
 test
 !lib/src/test/
+!app/src/test/

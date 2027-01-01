@@ -31,6 +31,11 @@ public class MultiplePackageAppData implements AppData {
     }
 
     @Override
+    public CloneTarget getTarget() {
+        return new CloneTarget(appInfo.packageName, userId, name);
+    }
+
+    @Override
     public boolean isInstalling() {
         return isInstalling;
     }

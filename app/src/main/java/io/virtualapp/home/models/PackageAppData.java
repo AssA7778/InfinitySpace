@@ -69,6 +69,11 @@ public class PackageAppData implements AppData {
     }
 
     @Override
+    public CloneTarget getTarget() {
+        return new CloneTarget(packageName, 0, name);
+    }
+
+    @Override
     public boolean isInstalling() {
         return isInstalling;
     }

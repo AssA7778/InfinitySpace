@@ -27,7 +27,7 @@ public class HomeAppAdapter extends RecyclerView.Adapter<HomeAppAdapter.ViewHold
 
     public interface OnAppClickListener {
         void onAppClick(AppData data, int position);
-        void onAppLongClick(AppData data, int position);
+        void onAppLongClick(AppData data, View anchor);
     }
 
     public HomeAppAdapter(Context context) {
@@ -74,8 +74,8 @@ public class HomeAppAdapter extends RecyclerView.Adapter<HomeAppAdapter.ViewHold
             }
         });
         holder.itemView.setOnLongClickListener(v -> {
-            if (mListener != null) {
-                mListener.onAppLongClick(data, position);
+            if (mListener != null && holder.getAdapterPosition() != RecyclerView.NO_POSITION) {
+                mListener.onAppLongClick(data, v);
                 return true;
             }
             return false;

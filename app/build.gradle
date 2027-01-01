@@ -6,8 +6,8 @@ android {
         applicationId (project.hasProperty("diagnostic") ? "io.va.exposed64.diagnostics" : "io.va.exposed64")
         minSdkVersion 21
         targetSdkVersion 33
-        versionCode (project.hasProperty("diagnostic") ? 4 : 1)
-        versionName (project.hasProperty("diagnostic") ? "1.0.2" : "1.0.0")
+        versionCode (project.hasProperty("diagnostic") ? 5 : 1)
+        versionName (project.hasProperty("diagnostic") ? "1.0.3" : "1.0.0")
         multiDexEnabled false
         ndk {
             abiFilters "arm64-v8a", "armeabi-v7a", "x86_64"
@@ -61,6 +61,7 @@ android {
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation project(':lib')
+    testImplementation 'junit:junit:4.13.2'
 
     //Android Lib
     implementation 'com.android.support:multidex:1.0.3'
