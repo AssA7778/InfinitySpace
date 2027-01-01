@@ -1,0 +1,410 @@
+e67aa6d32ae5bf37c03697b2d1b7712fb720c3b9
+
+------------------------------------------------------------
+Gradle 7.5
+------------------------------------------------------------
+
+Build time:   2022-07-14 12:48:15 UTC
+Revision:     c7db7b958189ad2b0c1472b6fe663e6d654a5103
+
+Kotlin:       1.6.21
+Groovy:       3.0.10
+Ant:          Apache Ant(TM) version 1.10.11 compiled on July 10 2021
+JVM:          17.0.14 (Eclipse Adoptium 17.0.14+7)
+OS:           Linux 6.18.64 amd64
+
+WARNING:We recommend using a newer Android Gradle plugin to use compileSdk = 34
+
+This Android Gradle plugin (7.4.2) was tested up to compileSdk = 33
+
+This warning can be suppressed by adding
+    android.suppressUnsupportedCompileSdk=34
+to this project's gradle.properties
+
+The build will continue, but you are strongly encouraged to update your project to
+use a newer Android Gradle Plugin that has been tested with compileSdk = 34
+> Task :lib:preBuild UP-TO-DATE
+> Task :lib:preDebugBuild UP-TO-DATE
+> Task :lib:processDebugJavaRes NO-SOURCE
+> Task :lib:bundleLibResDebug NO-SOURCE
+> Task :lib:compileDebugRenderscript NO-SOURCE
+> Task :lib:generateDebugBuildConfig
+> Task :lib:generateDebugResValues
+> Task :lib:generateDebugResources
+> Task :lib:packageDebugResources
+> Task :lib:parseDebugLocalResources
+> Task :lib:javaPreCompileDebug
+> Task :lib:preDebugUnitTestBuild UP-TO-DATE
+> Task :lib:javaPreCompileDebugUnitTest
+> Task :lib:processDebugUnitTestJavaRes NO-SOURCE
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :lib:packageDebugRenderscript NO-SOURCE
+> Task :app:compileDebugRenderscript NO-SOURCE
+> Task :app:generateDebugBuildConfig
+> Task :app:javaPreCompileDebug
+> Task :lib:writeDebugAarMetadata
+> Task :lib:processDebugManifest
+> Task :app:checkDebugAarMetadata
+> Task :app:generateDebugResValues
+> Task :lib:generateDebugRFile
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugResources
+> Task :lib:generateDebugUnitTestStubRFile
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :lib:extractDeepLinksDebug
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
+> Task :lib:compileDebugLibraryResources
+> Task :app:mergeDebugShaders
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :lib:mergeDebugShaders
+> Task :lib:compileDebugShaders NO-SOURCE
+> Task :lib:generateDebugAssets UP-TO-DATE
+> Task :lib:packageDebugAssets
+> Task :app:mergeDebugAssets
+> Task :app:compressDebugAssets
+> Task :app:processDebugJavaRes NO-SOURCE
+> Task :app:mergeDebugResources
+> Task :app:checkDebugDuplicateClasses
+> Task :app:desugarDebugFileDependencies
+> Task :app:mergeExtDexDebug
+> Task :app:mergeDebugJniLibFolders
+> Task :lib:configureNdkBuildDebug[arm64-v8a]
+> Task :app:processDebugResources
+> Task :lib:compileDebugAidl
+
+> Task :lib:buildNdkBuildDebug[arm64-v8a]
+C/C++: /workspace/InfinitySpace/lib/src/main/jni/Foundation/fake_dlfcn.cpp:37:9: warning: 'log_info' macro redefined [-Wmacro-redefined]
+C/C++: #define log_info(...)
+C/C++:         ^
+C/C++: /workspace/InfinitySpace/lib/src/main/jni/Foundation/fake_dlfcn.cpp:30:9: note: previous definition is here
+C/C++: #define log_info(fmt,args...) __android_log_print(ANDROID_LOG_INFO, TAG_NAME, (const char *) fmt, ##args)
+C/C++:         ^
+C/C++: 1 warning generated.
+
+> Task :lib:compileDebugJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+
+> Task :app:compileDebugAidl NO-SOURCE
+> Task :lib:bundleLibCompileToJarDebug
+> Task :lib:bundleLibRuntimeToJarDebug
+> Task :lib:configureNdkBuildDebug[armeabi-v7a]
+> Task :lib:compileDebugUnitTestJavaWithJavac
+
+> Task :lib:testDebugUnitTest
+
+> Task :app:compileDebugJavaWithJavac
+Note: [1] Wrote GeneratedAppGlideModule with: []
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: /workspace/InfinitySpace/app/src/main/java/io/virtualapp/widgets/DragSelectRecyclerViewAdapter.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+
+> Task :app:mergeDebugJavaResource
+> Task :app:dexBuilderDebug
+> Task :app:mergeProjectDexDebug
+
+> Task :lib:buildNdkBuildDebug[armeabi-v7a]
+C/C++: /workspace/InfinitySpace/lib/src/main/jni/Foundation/fake_dlfcn.cpp:37:9: warning: 'log_info' macro redefined [-Wmacro-redefined]
+C/C++: #define log_info(...)
+C/C++:         ^
+C/C++: /workspace/InfinitySpace/lib/src/main/jni/Foundation/fake_dlfcn.cpp:30:9: note: previous definition is here
+C/C++: #define log_info(fmt,args...) __android_log_print(ANDROID_LOG_INFO, TAG_NAME, (const char *) fmt, ##args)
+C/C++:         ^
+C/C++: 1 warning generated.
+C/C++: /workspace/InfinitySpace/lib/src/main/jni/Substrate/SubstrateHook.cpp:124:100: warning: '&&' within '||' [-Wlogical-op-parentheses]
+C/C++:     return (ic[0] & 0xf800) == 0xf000 && ((ic[1] & 0xd000) == 0x9000 || (ic[1] & 0xd000) == 0x8000 && (ic[0] & 0x0380) != 0x0380);
+C/C++:                                                                      ~~ ~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: /workspace/InfinitySpace/lib/src/main/jni/Substrate/SubstrateHook.cpp:124:100: note: place parentheses around the '&&' expression to silence this warning
+C/C++:     return (ic[0] & 0xf800) == 0xf000 && ((ic[1] & 0xd000) == 0x9000 || (ic[1] & 0xd000) == 0x8000 && (ic[0] & 0x0380) != 0x0380);
+C/C++:                                                                                                    ^
+C/C++:                                                                         (                                                       )
+C/C++: 1 warning generated.
+
+> Task :lib:configureNdkBuildDebug[x86_64]
+> Task :app:mergeLibDexDebug
+
+> Task :lib:buildNdkBuildDebug[x86_64]
+C/C++: /workspace/InfinitySpace/lib/src/main/jni/Foundation/fake_dlfcn.cpp:37:9: warning: 'log_info' macro redefined [-Wmacro-redefined]
+C/C++: #define log_info(...)
+C/C++:         ^
+C/C++: /workspace/InfinitySpace/lib/src/main/jni/Foundation/fake_dlfcn.cpp:30:9: note: previous definition is here
+C/C++: #define log_info(fmt,args...) __android_log_print(ANDROID_LOG_INFO, TAG_NAME, (const char *) fmt, ##args)
+C/C++:         ^
+C/C++: 1 warning generated.
+C/C++: In file included from /workspace/InfinitySpace/lib/src/main/jni/Substrate/SubstrateHook.cpp:706:
+C/C++: /workspace/InfinitySpace/lib/src/main/jni/Substrate/SubstrateX86.hpp:106:45: warning: '&' within '|' [-Wbitwise-op-parentheses]
+C/C++:     MSWrite<uint8_t>(current, 0xd0 | target & 0x07);
+C/C++:                                    ~ ~~~~~~~^~~~~~
+C/C++: /workspace/InfinitySpace/lib/src/main/jni/Substrate/SubstrateX86.hpp:106:45: note: place parentheses around the '&' expression to silence this warning
+C/C++:     MSWrite<uint8_t>(current, 0xd0 | target & 0x07);
+C/C++:                                             ^
+C/C++:                                      (            )
+C/C++: /workspace/InfinitySpace/lib/src/main/jni/Substrate/SubstrateX86.hpp:154:45: warning: '&' within '|' [-Wbitwise-op-parentheses]
+C/C++:     MSWrite<uint8_t>(current, 0xe0 | target & 0x07);
+C/C++:                                    ~ ~~~~~~~^~~~~~
+C/C++: /workspace/InfinitySpace/lib/src/main/jni/Substrate/SubstrateX86.hpp:154:45: note: place parentheses around the '&' expression to silence this warning
+C/C++:     MSWrite<uint8_t>(current, 0xe0 | target & 0x07);
+C/C++:                                             ^
+C/C++:                                      (            )
+C/C++: /workspace/InfinitySpace/lib/src/main/jni/Substrate/SubstrateX86.hpp:160:45: warning: '&' within '|' [-Wbitwise-op-parentheses]
+C/C++:     MSWrite<uint8_t>(current, 0x58 | target & 0x07);
+C/C++:                                    ~ ~~~~~~~^~~~~~
+C/C++: /workspace/InfinitySpace/lib/src/main/jni/Substrate/SubstrateX86.hpp:160:45: note: place parentheses around the '&' expression to silence this warning
+C/C++:     MSWrite<uint8_t>(current, 0x58 | target & 0x07);
+C/C++:                                             ^
+C/C++:                                      (            )
+C/C++: /workspace/InfinitySpace/lib/src/main/jni/Substrate/SubstrateX86.hpp:170:45: warning: '&' within '|' [-Wbitwise-op-parentheses]
+C/C++:     MSWrite<uint8_t>(current, 0x50 | target & 0x07);
+C/C++:                                    ~ ~~~~~~~^~~~~~
+C/C++: /workspace/InfinitySpace/lib/src/main/jni/Substrate/SubstrateX86.hpp:170:45: note: place parentheses around the '&' expression to silence this warning
+C/C++:     MSWrite<uint8_t>(current, 0x50 | target & 0x07);
+C/C++:                                             ^
+C/C++:                                      (            )
+C/C++: /workspace/InfinitySpace/lib/src/main/jni/Substrate/SubstrateX86.hpp:175:45: warning: '&' within '|' [-Wbitwise-op-parentheses]
+C/C++:     MSWrite<uint8_t>(current, 0xc4 | target & 0x07);
+C/C++:                                    ~ ~~~~~~~^~~~~~
+C/C++: /workspace/InfinitySpace/lib/src/main/jni/Substrate/SubstrateX86.hpp:175:45: note: place parentheses around the '&' expression to silence this warning
+C/C++:     MSWrite<uint8_t>(current, 0xc4 | target & 0x07);
+C/C++:                                             ^
+C/C++:                                      (            )
+C/C++: /workspace/InfinitySpace/lib/src/main/jni/Substrate/SubstrateX86.hpp:181:45: warning: '&' within '|' [-Wbitwise-op-parentheses]
+C/C++:     MSWrite<uint8_t>(current, 0xb8 | target & 0x7);
+C/C++:                                    ~ ~~~~~~~^~~~~
+C/C++: /workspace/InfinitySpace/lib/src/main/jni/Substrate/SubstrateX86.hpp:181:45: note: place parentheses around the '&' expression to silence this warning
+C/C++:     MSWrite<uint8_t>(current, 0xb8 | target & 0x7);
+C/C++:                                             ^
+C/C++:                                      (           )
+C/C++: /workspace/InfinitySpace/lib/src/main/jni/Substrate/SubstrateX86.hpp:193:61: warning: '&' within '|' [-Wbitwise-op-parentheses]
+C/C++:     MSWrite<uint8_t>(current, (target & 0x07) << 3 | source & 0x07);
+C/C++:                                                    ~ ~~~~~~~^~~~~~
+C/C++: /workspace/InfinitySpace/lib/src/main/jni/Substrate/SubstrateX86.hpp:193:61: note: place parentheses around the '&' expression to silence this warning
+C/C++:     MSWrite<uint8_t>(current, (target & 0x07) << 3 | source & 0x07);
+C/C++:                                                             ^
+C/C++:                                                      (            )
+C/C++: 7 warnings generated.
+
+> Task :lib:externalNativeBuildDebug
+> Task :lib:mergeDebugJniLibFolders
+> Task :app:validateSigningDebug
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :app:bundleDebugClassesToCompileJar
+> Task :lib:extractDebugAnnotations
+> Task :lib:extractDeepLinksForAarDebug UP-TO-DATE
+> Task :lib:mergeDebugNativeLibs
+> Task :lib:mergeDebugGeneratedProguardFiles UP-TO-DATE
+> Task :lib:mergeDebugConsumerProguardFiles UP-TO-DATE
+> Task :lib:prepareDebugArtProfile UP-TO-DATE
+> Task :lib:prepareLintJarForPublish UP-TO-DATE
+> Task :lib:mergeDebugJavaResource
+> Task :lib:stripDebugDebugSymbols
+> Task :lib:copyDebugJniLibsProjectOnly
+> Task :lib:syncDebugLibJars
+> Task :app:preDebugAndroidTestBuild SKIPPED
+> Task :lib:copyDebugJniLibsProjectAndLocalJars
+> Task :app:processDebugAndroidTestManifest
+> Task :lib:bundleDebugLocalLintAar
+> Task :app:compileDebugAndroidTestRenderscript NO-SOURCE
+> Task :app:extractProguardFiles
+> Task :app:generateDebugAndroidTestResValues
+> Task :app:mergeDebugNativeLibs
+> Task :lib:createFullJarDebug
+> Task :lib:writeDebugLintModelMetadata
+> Task :app:stripDebugDebugSymbols
+> Task :lib:preDebugAndroidTestBuild UP-TO-DATE
+> Task :lib:processDebugAndroidTestManifest
+> Task :lib:compileDebugAndroidTestRenderscript NO-SOURCE
+> Task :lib:extractProguardFiles
+> Task :lib:generateDebugAndroidTestResValues
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+> Task :app:lintAnalyzeDebug
+
+> Task :app:lintReportDebug
+Wrote HTML report to file:///workspace/InfinitySpace/app/build/reports/lint-results-debug.html
+
+> Task :app:lintDebug
+> Task :lib:lintAnalyzeDebug
+
+> Task :lib:lintReportDebug
+Wrote HTML report to file:///workspace/InfinitySpace/lib/build/reports/lint-results-debug.html
+
+> Task :lib:lintDebug
+
+BUILD SUCCESSFUL in 36s
+87 actionable tasks: 82 executed, 5 up-to-date
+0 errors, 299 warnings
+0 errors, 243 warnings
+2 unit tests passed
+Checking app/build/outputs/apk/debug/InfinitySpace-arm64-v8a.apk
+Verifies
+Verified using v1 scheme (JAR signing): true
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: C=US, O=Android, CN=Android Debug
+Signer #1 certificate SHA-256 digest: ae2c39b76f2d0a05821c1ecdba336064341ae7087426e2b46973f99739a8b0ff
+Signer #1 certificate SHA-1 digest: c0d315d9a5a477c127ead1ef27fe003970c6a836
+Signer #1 certificate MD5 digest: 95bfb2590712f08b64e6e03db1d0f332
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 2048
+Signer #1 public key SHA-256 digest: b2fe260eb723f131e334f2e3015c71d245372c79ca30a0da4456e53ff6de5653
+Signer #1 public key SHA-1 digest: bc2e78f9ecfd3ba9ef4c70dbf5e8adf659a09c98
+Signer #1 public key MD5 digest: c7dfedac48989676a6cc1deda9501c91
+WARNING: META-INF/com/android/build/gradle/app-metadata.properties not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.activity_activity.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.annotation_annotation-experimental.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.appcompat_appcompat-resources.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.appcompat_appcompat.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.arch.core_core-runtime.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.cardview_cardview.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.coordinatorlayout_coordinatorlayout.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.core_core-ktx.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.core_core.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.cursoradapter_cursoradapter.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.customview_customview-poolingcontainer.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.customview_customview.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.documentfile_documentfile.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.drawerlayout_drawerlayout.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.dynamicanimation_dynamicanimation.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.emoji2_emoji2-views-helper.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.emoji2_emoji2.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.exifinterface_exifinterface.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.fragment_fragment.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.interpolator_interpolator.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.legacy_legacy-support-core-utils.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.lifecycle_lifecycle-livedata-core.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.lifecycle_lifecycle-livedata.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.lifecycle_lifecycle-process.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.lifecycle_lifecycle-runtime.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.lifecycle_lifecycle-viewmodel-savedstate.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.lifecycle_lifecycle-viewmodel.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.loader_loader.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.localbroadcastmanager_localbroadcastmanager.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.print_print.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.profileinstaller_profileinstaller.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.recyclerview_recyclerview.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.savedstate_savedstate.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.startup_startup-runtime.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.tracing_tracing.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.transition_transition.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.vectordrawable_vectordrawable-animated.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.vectordrawable_vectordrawable.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.versionedparcelable_versionedparcelable.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.viewpager2_viewpager2.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.viewpager_viewpager.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/com.google.android.material_material.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/kotlinx_coroutines_android.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/kotlinx_coroutines_core.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/services/kotlinx.coroutines.CoroutineExceptionHandler not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/services/kotlinx.coroutines.internal.MainDispatcherFactory not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+package: name='io.va.exposed64' versionCode='1' versionName='1.0.0' compileSdkVersion='34' compileSdkVersionCodename='14'
+targetSdkVersion:'33'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.FOREGROUND_SERVICE'
+uses-permission: name='android.permission.FOREGROUND_SERVICE_DATA_SYNC'
+uses-permission: name='android.permission.POST_NOTIFICATIONS'
+uses-permission: name='android.permission.QUERY_ALL_PACKAGES'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='android.permission.ACCESS_WIFI_STATE'
+uses-permission: name='android.permission.WAKE_LOCK'
+uses-permission: name='android.permission.REORDER_TASKS'
+uses-permission: name='io.va.exposed64.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+launchable-activity: name='io.virtualapp.splash.SplashActivity'  label='' icon=''
+native-code: 'arm64-v8a'
+Verified libva++.so for arm64-v8a
+Checking app/build/outputs/apk/debug/InfinitySpace-universal.apk
+Verifies
+Verified using v1 scheme (JAR signing): true
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: C=US, O=Android, CN=Android Debug
+Signer #1 certificate SHA-256 digest: ae2c39b76f2d0a05821c1ecdba336064341ae7087426e2b46973f99739a8b0ff
+Signer #1 certificate SHA-1 digest: c0d315d9a5a477c127ead1ef27fe003970c6a836
+Signer #1 certificate MD5 digest: 95bfb2590712f08b64e6e03db1d0f332
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 2048
+Signer #1 public key SHA-256 digest: b2fe260eb723f131e334f2e3015c71d245372c79ca30a0da4456e53ff6de5653
+Signer #1 public key SHA-1 digest: bc2e78f9ecfd3ba9ef4c70dbf5e8adf659a09c98
+Signer #1 public key MD5 digest: c7dfedac48989676a6cc1deda9501c91
+WARNING: META-INF/com/android/build/gradle/app-metadata.properties not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.activity_activity.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.annotation_annotation-experimental.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.appcompat_appcompat-resources.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.appcompat_appcompat.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.arch.core_core-runtime.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.cardview_cardview.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.coordinatorlayout_coordinatorlayout.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.core_core-ktx.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.core_core.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.cursoradapter_cursoradapter.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.customview_customview-poolingcontainer.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.customview_customview.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.documentfile_documentfile.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.drawerlayout_drawerlayout.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.dynamicanimation_dynamicanimation.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.emoji2_emoji2-views-helper.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.emoji2_emoji2.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.exifinterface_exifinterface.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.fragment_fragment.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.interpolator_interpolator.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.legacy_legacy-support-core-utils.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.lifecycle_lifecycle-livedata-core.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.lifecycle_lifecycle-livedata.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.lifecycle_lifecycle-process.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.lifecycle_lifecycle-runtime.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.lifecycle_lifecycle-viewmodel-savedstate.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.lifecycle_lifecycle-viewmodel.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.loader_loader.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.localbroadcastmanager_localbroadcastmanager.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.print_print.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.profileinstaller_profileinstaller.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.recyclerview_recyclerview.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.savedstate_savedstate.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.startup_startup-runtime.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.tracing_tracing.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.transition_transition.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.vectordrawable_vectordrawable-animated.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.vectordrawable_vectordrawable.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.versionedparcelable_versionedparcelable.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.viewpager2_viewpager2.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/androidx.viewpager_viewpager.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/com.google.android.material_material.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/kotlinx_coroutines_android.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/kotlinx_coroutines_core.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/services/kotlinx.coroutines.CoroutineExceptionHandler not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+WARNING: META-INF/services/kotlinx.coroutines.internal.MainDispatcherFactory not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
+package: name='io.va.exposed64' versionCode='1' versionName='1.0.0' compileSdkVersion='34' compileSdkVersionCodename='14'
+targetSdkVersion:'33'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.FOREGROUND_SERVICE'
+uses-permission: name='android.permission.FOREGROUND_SERVICE_DATA_SYNC'
+uses-permission: name='android.permission.POST_NOTIFICATIONS'
+uses-permission: name='android.permission.QUERY_ALL_PACKAGES'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='android.permission.ACCESS_WIFI_STATE'
+uses-permission: name='android.permission.WAKE_LOCK'
+uses-permission: name='android.permission.REORDER_TASKS'
+uses-permission: name='io.va.exposed64.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+launchable-activity: name='io.virtualapp.splash.SplashActivity'  label='' icon=''
+native-code: 'arm64-v8a' 'armeabi-v7a' 'x86_64'
+Verified libva++.so for arm64-v8a
+Verified libva++.so for armeabi-v7a
+Verified libva++.so for x86_64
+InfinitySpace-arm64-v8a.apk: OK
+InfinitySpace-universal.apk: OK
