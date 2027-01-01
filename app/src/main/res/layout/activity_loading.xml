@@ -4,40 +4,60 @@
     android:layout_height="match_parent"
     android:background="@color/transparent">
 
-    <RelativeLayout
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="128dp"
+        android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        android:background="#F8F8F8">
+        android:layout_margin="16dp"
+        android:padding="16dp"
+        android:background="@drawable/launch_panel"
+        android:elevation="6dp"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <ImageView
+                android:id="@+id/app_icon"
+                android:layout_width="76dp"
+                android:layout_height="76dp"
+                android:scaleType="fitCenter"
+                android:importantForAccessibility="no" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/app_name"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:maxLines="2"
+                    android:ellipsize="end"
+                    android:textColor="#111834"
+                    android:textSize="19sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/launch_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textSize="13sp"
+                    android:textColor="#485573" />
+            </LinearLayout>
+        </LinearLayout>
 
         <io.virtualapp.widgets.EatBeansView
             android:id="@+id/loading_anim"
             android:layout_width="match_parent"
-            android:layout_height="30dp" />
-
-        <ImageView
-            android:id="@+id/app_icon"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:layout_centerVertical="true"
-            android:layout_marginLeft="64dp"
-            android:layout_marginStart="64dp" />
-
-
-        <TextView
-            android:id="@+id/app_name"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_alignBottom="@id/app_icon"
-            android:layout_marginLeft="20dp"
-            android:layout_marginStart="20dp"
-            android:layout_toEndOf="@id/app_icon"
-            android:layout_toRightOf="@id/app_icon"
-            android:gravity="center"
-            android:paddingBottom="25dp"
-            android:text="@string/preparing"
-            android:textColor="@android:color/black" />
-
-    </RelativeLayout>
-
+            android:layout_height="24dp"
+            android:layout_marginTop="6dp" />
+    </LinearLayout>
 </FrameLayout>

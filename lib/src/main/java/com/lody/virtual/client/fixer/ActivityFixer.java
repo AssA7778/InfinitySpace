@@ -9,7 +9,7 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.res.TypedArray;
 import android.graphics.Bitmap;
-import android.graphics.drawable.BitmapDrawable;
+import com.lody.virtual.helper.utils.DrawableUtils;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
 
@@ -47,11 +47,8 @@ public final class ActivityFixer {
 			if (intent != null && activity.isTaskRoot()) {
 				try {
 					String label = applicationInfo.loadLabel(pm) + "";
-					Bitmap icon = null;
 					Drawable drawable = applicationInfo.loadIcon(pm);
-					if (drawable instanceof BitmapDrawable) {
-						icon = ((BitmapDrawable) drawable).getBitmap();
-					}
+					Bitmap icon = DrawableUtils.drawableToBitMap(drawable);
 					activity.setTaskDescription(new ActivityManager.TaskDescription(label, icon));
 				} catch (Throwable e) {
 					e.printStackTrace();

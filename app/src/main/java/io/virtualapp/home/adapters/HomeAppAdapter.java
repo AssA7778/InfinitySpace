@@ -14,6 +14,7 @@ import java.util.List;
 
 import io.virtualapp.R;
 import io.virtualapp.home.models.AppData;
+import io.virtualapp.home.models.MultiplePackageAppData;
 
 /**
  * Adapter for the home screen grid showing installed virtual apps.
@@ -59,6 +60,11 @@ public class HomeAppAdapter extends RecyclerView.Adapter<HomeAppAdapter.ViewHold
     public void onBindViewHolder(ViewHolder holder, int position) {
         AppData data = mApps.get(position);
         holder.iconView.setImageDrawable(data.getIcon());
+        boolean secondary = data instanceof MultiplePackageAppData;
+        holder.cloneNumber.setVisibility(secondary ? View.VISIBLE : View.GONE);
+        if (secondary) {
+            holder.cloneNumber.setText(String.valueOf(((MultiplePackageAppData) data).userId + 1));
+        }
         holder.nameView.setText(data.getName());
         holder.progressBar.setVisibility(data.isLoading() ? View.VISIBLE : View.GONE);
 
@@ -84,10 +90,12 @@ public class HomeAppAdapter extends RecyclerView.Adapter<HomeAppAdapter.ViewHold
     static class ViewHolder extends RecyclerView.ViewHolder {
         ImageView iconView;
         TextView nameView;
+        TextView cloneNumber;
         ProgressBar progressBar;
 
         ViewHolder(View itemView) {
             super(itemView);
+            cloneNumber = itemView.findViewById(R.id.home_clone_number);
             iconView = itemView.findViewById(R.id.home_item_icon);
             nameView = itemView.findViewById(R.id.home_item_name);
             progressBar = itemView.findViewById(R.id.home_item_progress);

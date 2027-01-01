@@ -15,15 +15,33 @@
 
         <ImageView
             android:id="@+id/home_item_icon"
-            android:layout_width="48dp"
-            android:layout_height="48dp" />
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:scaleType="fitCenter"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:id="@+id/home_clone_number"
+            android:layout_width="wrap_content"
+            android:layout_height="24dp"
+            android:minWidth="24dp"
+            android:paddingStart="6dp"
+            android:paddingEnd="6dp"
+            android:layout_gravity="bottom|end"
+            android:gravity="center"
+            android:background="@drawable/clone_number"
+            android:textColor="#FFFFFF"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:importantForAccessibility="no"
+            android:visibility="gone" />
 
         <ProgressBar
             android:id="@+id/home_item_progress"
             style="?android:attr/progressBarStyleSmall"
             android:layout_width="16dp"
             android:layout_height="16dp"
-            android:layout_gravity="bottom|end"
+            android:layout_gravity="top|start"
             android:visibility="gone" />
     </FrameLayout>
 
@@ -31,11 +49,11 @@
         android:id="@+id/home_item_name"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
+        android:layout_marginTop="6dp"
         android:ellipsize="end"
         android:gravity="center"
         android:maxLines="1"
         android:textColor="@color/primary_text"
-        android:textSize="12sp" />
+        android:textSize="13sp" />
 
 </LinearLayout>

@@ -26,7 +26,6 @@ import com.lody.virtual.client.ipc.VPackageManager;
 import com.lody.virtual.server.pm.parser.VPackage;
 
 import java.util.HashSet;
-import java.util.Locale;
 import java.util.Set;
 
 import io.virtualapp.R;
@@ -106,7 +105,9 @@ public class LoadingActivity extends VActivity {
         ImageView iconView = (ImageView) findViewById(R.id.app_icon);
         iconView.setImageDrawable(appModel.icon);
         TextView nameView = (TextView) findViewById(R.id.app_name);
-        nameView.setText(String.format(Locale.ENGLISH, "Opening %s...", appModel.name));
+        nameView.setText(appModel.name);
+        TextView status = findViewById(R.id.launch_status);
+        status.setText(getString(R.string.opening_space, userId + 1));
         Intent intent = getIntent().getParcelableExtra(Constants.PASS_KEY_INTENT);
         if (intent == null) {
             launchFailed();

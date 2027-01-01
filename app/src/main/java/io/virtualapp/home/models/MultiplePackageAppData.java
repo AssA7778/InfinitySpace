@@ -25,9 +25,7 @@ public class MultiplePackageAppData implements AppData {
         this.isFirstOpen = !appInfo.isLaunched(userId);
         if (target.icon != null) {
             Drawable.ConstantState state = target.icon.getConstantState();
-            if (state != null) {
-                icon = state.newDrawable();
-            }
+            icon = state != null ? state.newDrawable() : target.icon;
         }
         name = target.name + " (" + (userId + 1) + ")";
     }

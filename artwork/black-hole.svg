@@ -1,0 +1,57 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+<defs>
+<radialGradient id="orbitbg" cx=".35" cy=".35" r=".7">
+<stop stop-color="#13285f"/>
+<stop offset=".8" stop-color="#100b26"/>
+<stop offset="1" stop-color="#300b21"/>
+</radialGradient>
+<linearGradient id="orbitring" x2="1" y2=".2">
+<stop stop-color="#2433be"/>
+<stop offset=".26" stop-color="#3379ff"/>
+<stop offset=".52" stop-color="#88ddff"/>
+<stop offset=".61" stop-color="#fff3fa"/>
+<stop offset=".81" stop-color="#ed4275"/>
+<stop offset="1" stop-color="#aa123f"/>
+</linearGradient>
+<linearGradient id="orbith" x2=".95" y2=".3">
+<stop stop-color="#2433be"/>
+<stop offset=".5" stop-color="#4daaff"/>
+<stop offset=".83" stop-color="#fc5682"/>
+<stop offset="1" stop-color="#800d38"/>
+</linearGradient>
+<filter id="orbitglow" x="-.6" y="-.6" width="2.2" height="2.2">
+<feGaussianBlur stdDeviation="3"/>
+</filter>
+</defs>
+<rect width="100" height="100" rx="0" fill="url(#orbitbg)"/>
+<g filter="url(#orbitglow)" opacity=".85">
+<g transform="rotate(-18 50 50)">
+<path d="M7 52 C18 45 21 51 24 43 C33 12 70 15 77 44 C78 48 84 47 93 51 C82 51 75 54 72 49 C66 22 35 23 29 49 Q26 53 7 52Z" fill="url(#orbith)"/>
+<path d="M14 48 C25 46 21 22 48 21 C23 25 27 47 14 48" fill="#3379ff"/>
+<circle cx="50" cy="50" r="20.5" fill="#02020a" stroke="url(#orbitring)" stroke-width="2.6"/>
+<path d="M7 52 Q49 48 93 51 C74 55 74 77 50 77 C24 77 27 56 7 52Z" fill="url(#orbith)"/>
+<path d="M26 56 Q51 58 74 55 C63 63 67 72 50 72 C35 72 35 62 26 56" fill="#050413"/>
+<path d="M6 52 Q46 45 94 51 Q49 64 6 52" fill="url(#orbitring)"/>
+<path d="M12 52 Q47 48 90 51 Q51 55 12 52" fill="#fff3fa"/>
+<path d="M13 57 C25 58 26 81 53 79 C26 84 28 62 13 57Z" fill="#2433be"/>
+<path d="M33 44 C38 25 65 25 68 45 C60 27 40 30 33 44" fill="#fff3fa"/>
+</g>
+</g>
+<g transform="rotate(-18 50 50)">
+<path d="M7 52 C18 45 21 51 24 43 C33 12 70 15 77 44 C78 48 84 47 93 51 C82 51 75 54 72 49 C66 22 35 23 29 49 Q26 53 7 52Z" fill="url(#orbith)"/>
+<path d="M14 48 C25 46 21 22 48 21 C23 25 27 47 14 48" fill="#3379ff"/>
+<circle cx="50" cy="50" r="20.5" fill="#02020a" stroke="url(#orbitring)" stroke-width="2.6"/>
+<path d="M7 52 Q49 48 93 51 C74 55 74 77 50 77 C24 77 27 56 7 52Z" fill="url(#orbith)"/>
+<path d="M26 56 Q51 58 74 55 C63 63 67 72 50 72 C35 72 35 62 26 56" fill="#050413"/>
+<path d="M6 52 Q46 45 94 51 Q49 64 6 52" fill="url(#orbitring)"/>
+<path d="M12 52 Q47 48 90 51 Q51 55 12 52" fill="#fff3fa"/>
+<path d="M13 57 C25 58 26 81 53 79 C26 84 28 62 13 57Z" fill="#2433be"/>
+<path d="M33 44 C38 25 65 25 68 45 C60 27 40 30 33 44" fill="#fff3fa"/>
+</g>
+<g fill="#fff3fa">
+<path d="M22 21Q22.5 26.5 28 27Q22.5 27.5 22 33Q21.5 27.5 16 27Q21.5 26.5 22 21"/>
+<circle cx="31" cy="19" r="1.25"/>
+<circle cx="79" cy="68" r="1.6"/>
+<path d="M73 73Q73 76.8 77 77 Q73 77.2 73 81 Q73 77.2 69 77 Q73 76.8 73 73"/>
+</g>
+</svg>

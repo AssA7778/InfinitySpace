@@ -5,6 +5,7 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.graphics.drawable.Drawable;
 
+import com.lody.virtual.client.core.VirtualCore;
 import com.lody.virtual.remote.InstalledAppInfo;
 
 /**
@@ -32,19 +33,39 @@ public class PackageAppData implements AppData {
     }
 
     private void loadData(Context context, ApplicationInfo appInfo) {
-        if (appInfo == null) {
-            return;
-        }
         PackageManager pm = context.getPackageManager();
+        name = packageName;
+        icon = pm.getDefaultActivityIcon();
+        if (appInfo == null) return;
         try {
             CharSequence sequence = appInfo.loadLabel(pm);
             if (sequence != null) {
                 name = sequence.toString();
             }
-            icon = appInfo.loadIcon(pm);
-        } catch (Throwable e) {
-            e.printStackTrace();
+        } catch (RuntimeException ignored) {
+            // A missing label must not suppress the icon.
         }
+        Drawable loaded = null;
+        try {
+            if (appInfo.icon != 0) loaded = pm.getDrawable(packageName, appInfo.icon, appInfo);
+        } catch (RuntimeException ignored) {
+            // Some package managers do not resolve private split APK paths.
+        }
+        if (loaded == null && appInfo.icon != 0) {
+            try {
+                loaded = VirtualCore.get().getResources(packageName).getDrawable(appInfo.icon, null);
+            } catch (RuntimeException ignored) {
+                // Fall back to the original installed package below.
+            }
+        }
+        if (loaded == null) {
+            try {
+                loaded = pm.getApplicationIcon(packageName);
+            } catch (PackageManager.NameNotFoundException | RuntimeException ignored) {
+                // The original app may have been uninstalled.
+            }
+        }
+        if (loaded != null) icon = loaded;
     }
 
     @Override

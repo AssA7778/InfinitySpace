@@ -4,8 +4,7 @@ import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
-import android.graphics.Canvas;
-import android.graphics.drawable.BitmapDrawable;
+import com.lody.virtual.helper.utils.DrawableUtils;
 import android.graphics.drawable.Drawable;
 import android.support.annotation.NonNull;
 
@@ -104,7 +103,13 @@ public class PackageIconResourceDataFetcher implements DataFetcher<InputStream> 
         if (packageModel.startsWith(DATA_PACKAGE_PREFIX)) {
             return context.getPackageManager().getPackageInfo(getPackageTrueModel(DATA_PACKAGE_PREFIX), 0);
         } else if (packageModel.startsWith(DATA_PACKAGE_FILE_PATH_PREFIX)) {
-            return context.getPackageManager().getPackageArchiveInfo(getPackageTrueModel(DATA_PACKAGE_FILE_PATH_PREFIX), 0);
+            String path = getPackageTrueModel(DATA_PACKAGE_FILE_PATH_PREFIX);
+            PackageInfo archive = context.getPackageManager().getPackageArchiveInfo(path, 0);
+            if (archive != null && archive.applicationInfo != null) {
+                archive.applicationInfo.sourceDir = path;
+                archive.applicationInfo.publicSourceDir = path;
+            }
+            return archive;
         }
         return null;
     }
@@ -114,28 +119,10 @@ public class PackageIconResourceDataFetcher implements DataFetcher<InputStream> 
     }
 
     private InputStream drawableToInputStream(Drawable drawable) {
-        Bitmap bitmap = drawableToBitmap(drawable);
+        Bitmap bitmap = DrawableUtils.drawableToBitMap(drawable);
         ByteArrayOutputStream stream = new ByteArrayOutputStream();
         bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream); //use the compression format of your need
         return new ByteArrayInputStream(stream.toByteArray());
-    }
-
-    private static Bitmap drawableToBitmap(Drawable drawable) {
-        if (drawable instanceof BitmapDrawable) {
-            return ((BitmapDrawable) drawable).getBitmap();
-        }
-
-        int width = drawable.getIntrinsicWidth();
-        width = width > 0 ? width : 1;
-        int height = drawable.getIntrinsicHeight();
-        height = height > 0 ? height : 1;
-
-        Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
-        Canvas canvas = new Canvas(bitmap);
-        drawable.setBounds(0, 0, canvas.getWidth(), canvas.getHeight());
-        drawable.draw(canvas);
-
-        return bitmap;
     }
 
 }

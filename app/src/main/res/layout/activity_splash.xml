@@ -17,7 +17,7 @@
         <ImageView
             android:layout_width="96dp"
             android:layout_height="96dp"
-            android:src="@drawable/ic_launcher_foreground"
+            android:src="@mipmap/ic_launcher"
             android:contentDescription="@string/app_name" />
 
         <TextView
@@ -47,7 +47,7 @@
         android:layout_alignParentBottom="true"
         android:layout_centerHorizontal="true"
         android:layout_marginBottom="32dp"
-        android:text="v1.0.0"
+        tools:text="v1.0.2"
         android:textColor="#80FFFFFF"
         android:textSize="12sp" />
 

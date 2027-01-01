@@ -7,8 +7,8 @@ android {
         manifestPlaceholders = [appLabel: project.hasProperty("diagnostic") ? "Infinity Space Diagnostics" : "@string/vxp"]
         minSdkVersion 21
         targetSdkVersion 33
-        versionCode (project.hasProperty("diagnostic") ? 2 : 1)
-        versionName (project.hasProperty("diagnostic") ? "1.0.1" : "1.0.0")
+        versionCode (project.hasProperty("diagnostic") ? 3 : 1)
+        versionName (project.hasProperty("diagnostic") ? "1.0.2" : "1.0.0")
         multiDexEnabled false
         ndk {
             abiFilters "arm64-v8a", "armeabi-v7a", "x86_64"
