@@ -157,10 +157,7 @@ public class BroadcastSystem {
      */
     private void registerReceiverCompat(BroadcastReceiver receiver, IntentFilter filter) {
         if (Build.VERSION.SDK_INT >= 33) {
-            // Context.RECEIVER_NOT_EXPORTED = 0x4 (added in API 33)
-            // These are internal VA receivers that only receive broadcasts we send ourselves
-            final int RECEIVER_NOT_EXPORTED = 0x4;
-            mContext.registerReceiver(receiver, filter, null, mScheduler, RECEIVER_NOT_EXPORTED);
+            mContext.registerReceiver(receiver, filter, null, mScheduler, Context.RECEIVER_NOT_EXPORTED);
         } else {
             mContext.registerReceiver(receiver, filter, null, mScheduler);
         }

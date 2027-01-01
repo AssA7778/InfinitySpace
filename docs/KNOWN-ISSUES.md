@@ -1,5 +1,7 @@
 # Known Issues & Limitations
 
+> **Historical fork notes.** For the current Infinity Space build, see the [Phase 1 audit](PHASE_1_AUDIT.md) and [build guide](BUILD.md). Prior device results, Xposed settings, signing fallbacks, permissions and APK names may no longer apply.
+
 This document lists known issues, limitations, and potential problems with the Android 11-16 (API 30-36) port of VirtualApp.
 
 ---
@@ -28,7 +30,7 @@ Google is progressively adding `VMRuntime.setHiddenApiExemptions` to the blockli
 
 **Impact:** If all three bypass tiers fail, all mirror class initialization fails → cascade crash. This would break VirtualApp entirely.
 
-**Workaround:** On rooted devices, use Magisk modules that set hidden API enforcement policy to 0.
+**Current guidance:** Record the device and OS build when the compatibility layer fails. Keep platform protections enabled.
 
 **Diagnostic:** Check `logcat` for: `HiddenApiBypass: All bypass attempts failed`
 
@@ -71,7 +73,7 @@ Cloned apps run under the host app's SELinux context (`untrusted_app_30`), not t
 
 **Impact:** Some functionality (display properties, certain storage paths) may be unavailable. Most apps work fine despite these denials.
 
-**Workaround:** Root + `setenforce 0` or Magisk SELinux policy patches. Not recommended for production.
+**Current guidance:** Keep SELinux enforcing and log the failing guest operation.
 
 ---
 

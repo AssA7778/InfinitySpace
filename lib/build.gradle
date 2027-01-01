@@ -1,12 +1,12 @@
 apply plugin: 'com.android.library'
 
 android {
-    compileSdkVersion 30
-    buildToolsVersion '30.0.0'
+    namespace "com.lody.virtual"
+    compileSdk 34
 
     defaultConfig {
         minSdkVersion 21
-        targetSdkVersion 22
+        targetSdkVersion 33
         versionCode 1
         versionName "1.0"
         externalNativeBuild {
@@ -34,30 +34,18 @@ android {
     lintOptions {
         //IJobService need NewApi
         warning 'NewApi','OnClick'
-        checkReleaseBuilds false
-        // Or, if you prefer, you can continue to check for errors in release builds,
-        // but continue the build even when errors are found:
-        abortOnError false
     }
 }
 
 
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
-    api("me.weishu.exposed:exposed-core:0.8.1") {
-        exclude group: 'me.weishu', module: 'free_reflection'
-        exclude group: 'me.weishu', module: 'epic'
-        exclude group: 'me.weishu.exposed', module: 'exposed-xposedapi'
-    }
-    implementation "me.weishu:free_reflection:3.0.1"
-    implementation "me.weishu:epic:0.11.1"
-    implementation "me.weishu.exposed:exposed-xposedapi:0.4.6"
     implementation "org.lsposed.hiddenapibypass:hiddenapibypass:6.1"
+    testImplementation "junit:junit:4.13.2"
 }
 
-repositories {
-    maven { url 'https://jitpack.io' }
-    jcenter()
-    google()
-    mavenCentral()
+// Compile the framework stubs with their consumers. Incremental javac can
+// otherwise resolve ActivityOptions against android.jar and lose SceneTransitionInfo.
+tasks.withType(JavaCompile).configureEach {
+    options.incremental = false
 }

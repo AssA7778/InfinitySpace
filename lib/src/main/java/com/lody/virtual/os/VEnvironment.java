@@ -160,31 +160,26 @@ public class VEnvironment {
     }
 
     public static File getVirtualStorageBaseDir() {
-        // First try the shared storage path (requires MANAGE_EXTERNAL_STORAGE on API 30+)
-        File externalFilesRoot = Environment.getExternalStorageDirectory();
-        if (externalFilesRoot != null) {
-            File vBaseDir = new File(externalFilesRoot, "VirtualXposed");
-            File vSdcard = new File(vBaseDir, "vsdcard");
-            File result = ensureCreated(vSdcard);
-            if (result.exists() && result.isDirectory()) {
-                return result;
-            }
+        // A guest process can lack access to the host's external files even
+        // when Android returns a non-null path. Keep a working internal fallback.
+        File internal = new File(ROOT, "vsdcard");
+        if (internal.isDirectory()) return internal;
+        if (Build.VERSION.SDK_INT < 30) {
+            File legacy = new File(Environment.getExternalStorageDirectory(), "VirtualXposed/vsdcard");
+            if (legacy.isDirectory() && legacy.canWrite()) return legacy;
         }
-        // Fallback: use the host app's own external files directory (always writable)
         try {
-            File extFiles = VirtualCore.get().getContext().getExternalFilesDir(null);
-            if (extFiles != null) {
-                File vSdcard = new File(extFiles, "vsdcard");
-                File result = ensureCreated(vSdcard);
-                if (result.exists() && result.isDirectory()) {
-                    VLog.i(TAG, "Using fallback virtual storage at: " + result.getPath());
-                    return result;
+            File external = getContext().getExternalFilesDir(null);
+            if (external != null) {
+                File storage = new File(external, "vsdcard");
+                if ((storage.isDirectory() || storage.mkdirs()) && storage.canWrite()) {
+                    return storage;
                 }
             }
-        } catch (Throwable e) {
-            VLog.w(TAG, "Failed to create fallback virtual storage", e);
+        } catch (SecurityException e) {
+            VLog.w(TAG, "External storage unavailable", e);
         }
-        return null;
+        return ensureCreated(internal);
     }
 
     public static File getVirtualStorageDir(String packageName, int userId) {

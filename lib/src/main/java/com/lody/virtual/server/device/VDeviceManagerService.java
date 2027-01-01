@@ -1,19 +1,12 @@
 package com.lody.virtual.server.device;
 
-import android.annotation.SuppressLint;
-import android.content.Context;
-import android.os.Build;
 import android.os.RemoteException;
-import android.provider.Settings;
-import android.telephony.TelephonyManager;
 
-import com.lody.virtual.client.core.VirtualCore;
 import com.lody.virtual.helper.collection.SparseArray;
 import com.lody.virtual.remote.VDeviceInfo;
 import com.lody.virtual.server.IDeviceInfoManager;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
@@ -62,7 +55,7 @@ public class VDeviceManagerService extends IDeviceInfoManager.Stub {
         synchronized (mDeviceInfos) {
             info = mDeviceInfos.get(userId);
             if (info == null) {
-                info = generateDeviceInfo();
+                info = generateRandomDeviceInfo();
                 mDeviceInfos.put(userId, info);
                 mPersistenceLayer.save();
             }
@@ -105,39 +98,9 @@ public class VDeviceManagerService extends IDeviceInfoManager.Stub {
             info.iccId = value;
         } while (mPool.iccIds.contains(value));
 
-        info.serial = generateSerial();
+        info.serial = generate16(16);
 
         addDeviceInfoToPool(info);
-        return info;
-    }
-
-    @SuppressLint("HardwareIds")
-    private VDeviceInfo generateDeviceInfo() {
-        VDeviceInfo info = generateRandomDeviceInfo();
-        Context context = VirtualCore.get().getContext();
-        if (context == null) {
-            return info;
-        }
-
-        try {
-            String deviceId = null;
-            final TelephonyManager tm = (TelephonyManager) context.getSystemService(Context.TELEPHONY_SERVICE);
-            if (tm != null) {
-                deviceId = tm.getDeviceId();
-            }
-            if (deviceId != null) {
-                info.deviceId = deviceId;
-            }
-
-            String android_id = Settings.System.getString(context.getContentResolver(), Settings.System.ANDROID_ID);
-            if (android_id != null) {
-                info.androidId = android_id;
-            }
-
-            info.serial = Build.SERIAL;
-        } catch (Throwable e) {
-            e.printStackTrace();
-        }
         return info;
     }
 
@@ -185,26 +148,6 @@ public class VDeviceManagerService extends IDeviceInfoManager.Stub {
                 next += 2;
             }
             cur++;
-        }
-        return sb.toString();
-    }
-
-    @SuppressLint("HardwareIds")
-    private static String generateSerial() {
-        String serial;
-        if (Build.SERIAL == null || Build.SERIAL.length() <= 0) {
-            serial = "0123456789ABCDEF";
-        } else {
-            serial = Build.SERIAL;
-        }
-        List<Character> list = new ArrayList<>();
-        for (char c : serial.toCharArray()) {
-            list.add(c);
-        }
-        Collections.shuffle(list);
-        StringBuilder sb = new StringBuilder();
-        for (Character c : list) {
-            sb.append(c.charValue());
         }
         return sb.toString();
     }

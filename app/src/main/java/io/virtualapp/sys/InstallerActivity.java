@@ -6,8 +6,8 @@ import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
-import android.support.annotation.Nullable;
-import android.support.v7.app.AppCompatActivity;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AppCompatActivity;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ProgressBar;
@@ -29,7 +29,7 @@ import io.virtualapp.R;
 import io.virtualapp.VCommends;
 import io.virtualapp.abs.ui.VUiKit;
 import io.virtualapp.home.LoadingActivity;
-import io.virtualapp.home.models.AppData;
+import io.virtualapp.home.models.PackageAppData;
 import io.virtualapp.home.models.AppInfoLite;
 
 /**
@@ -68,9 +68,8 @@ public class InstallerActivity extends AppCompatActivity {
 
     @Override
     public void onBackPressed() {
-        // do nothing.
-        if (mInstallCount > 0) {
-
+        if (mInstallCount == 0) {
+            super.onBackPressed();
         }
     }
 
@@ -116,7 +115,7 @@ public class InstallerActivity extends AppCompatActivity {
     private void addApp(AppInfoLite appInfoLite) {
         Installd.addApp(appInfoLite, new Installd.UpdateListener() {
             @Override
-            public void update(AppData model) {
+            public void update(PackageAppData model) {
                 runOnUiThread(() -> {
                             if (model.isInstalling()) {
                                 mProgressText.setVisibility(View.VISIBLE);
@@ -142,7 +141,7 @@ public class InstallerActivity extends AppCompatActivity {
                                         mRight.setVisibility(View.VISIBLE);
                                         mRight.setText(R.string.install_complete_and_open);
                                         mRight.setOnClickListener((vv) -> {
-                                            LoadingActivity.launch(getApplicationContext(), appInfoLite.packageName, 0);
+                                            LoadingActivity.launch(getApplicationContext(), model.packageName, model.userId);
                                             finish();
                                         });
                                     }, 500);

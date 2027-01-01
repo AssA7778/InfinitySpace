@@ -63,7 +63,6 @@ import java.util.Map;
 import java.util.Set;
 
 import dalvik.system.DelegateLastClassLoader;
-import me.weishu.exposed.ExposedBridge;
 import mirror.android.app.ActivityThread;
 import mirror.android.app.ActivityThreadNMR1;
 import mirror.android.app.ContextImpl;
@@ -362,28 +361,6 @@ public final class VClientImpl extends IVClient.Stub {
             applicationInfo.splitNames = new String[1];
         }
 
-
-        boolean enableXposed = VirtualCore.get().isXposedEnabled();
-        // On Android 14+ (API 34+), Epic/SandHook may crash due to ART changes.
-        // Xposed is disabled by default on API 34+ via auto-created .disable_xposed file.
-        // Users can re-enable from Settings at their own risk.
-        if (enableXposed) {
-            VLog.i(TAG, "Xposed is enabled (API " + Build.VERSION.SDK_INT + ").");
-            try {
-                ClassLoader originClassLoader = context.getClassLoader();
-                ExposedBridge.initOnce(context, data.appInfo, originClassLoader);
-                List<InstalledAppInfo> modules = VirtualCore.get().getInstalledApps(0);
-                for (InstalledAppInfo module : modules) {
-                    ExposedBridge.loadModule(module.apkPath, module.getOdexFile().getParent(), module.libPath,
-                            data.appInfo, originClassLoader);
-                }
-            } catch (Throwable e) {
-                VLog.e(TAG, "Xposed initialization failed (non-fatal)", e);
-            }
-        } else {
-            VLog.w(TAG, "Xposed is disable..");
-        }
-
         ClassLoader cl = LoadedApk.getClassLoader.call(data.info);
         if (BuildCompat.isS()) {
             ClassLoader parent = cl.getParent();
@@ -419,7 +396,6 @@ public final class VClientImpl extends IVClient.Stub {
             ApplicationConfig.setDefaultInstance.call(new Object[] { null });
         mInitialApplication = LoadedApk.makeApplication.call(data.info, false, null);
 
-        // ExposedBridge.patchAppClassLoader(context);
 
         mirror.android.app.ActivityThread.mInitialApplication.set(mainThread, mInitialApplication);
 

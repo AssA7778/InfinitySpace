@@ -1,9 +1,9 @@
 package io.virtualapp.home.adapters;
 
 import android.content.Context;
-import android.support.annotation.Nullable;
-import android.support.v7.widget.RecyclerView;
-import android.support.v7.widget.StaggeredGridLayoutManager;
+import androidx.annotation.Nullable;
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.StaggeredGridLayoutManager;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -88,7 +88,8 @@ public class CloneAppListAdapter extends DragSelectRecyclerViewAdapter<CloneAppL
             }
             mAppList.add(info);
         }
-        notifyDataSetChanged();
+        // Selection indices belong to the previous filtered list.
+        clearSelected();
     }
 
     @Override
@@ -140,7 +141,8 @@ public class CloneAppListAdapter extends DragSelectRecyclerViewAdapter<CloneAppL
 
     @Override
     protected boolean isIndexSelectable(int index) {
-        return mItemEventListener.isSelectable(index);
+        return mAppList != null && index >= 0 && index < mAppList.size()
+                && mItemEventListener.isSelectable(index);
     }
 
     @Override

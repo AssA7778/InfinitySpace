@@ -28,9 +28,9 @@ public class DaemonService extends Service {
 
 	public static void startup(Context context) {
 		File flagFile = context.getFileStreamPath(Constants.NO_NOTIFICATION_FLAG);
-		if (Build.VERSION.SDK_INT >= 25 && flagFile.exists()) {
-			showNotification = false;
-		}
+		// A foreground service must post a notification even when an old
+		// installation still has the hide-notification preference.
+		showNotification = Build.VERSION.SDK_INT != 25 || !flagFile.exists();
 
 		try {
 			Intent serviceIntent = new Intent(context, DaemonService.class);

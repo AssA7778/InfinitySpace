@@ -5,19 +5,14 @@ import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
-import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
-import android.os.PowerManager;
-import android.preference.PreferenceManager;
-import android.support.design.widget.FloatingActionButton;
-import android.support.v7.app.AppCompatActivity;
-import android.support.v7.widget.GridLayoutManager;
-import android.support.v7.widget.PopupMenu;
-import android.support.v7.widget.RecyclerView;
-import android.support.v7.widget.Toolbar;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.appcompat.widget.PopupMenu;
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.appcompat.widget.Toolbar;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.Menu;
@@ -38,7 +33,6 @@ import io.virtualapp.settings.SettingsActivity;
 
 public class NewHomeActivity extends AppCompatActivity {
 
-    private static final String SHOW_DOZE_ALERT_KEY = "SHOW_DOZE_ALERT_KEY";
     private static final String TAG = NewHomeActivity.class.getSimpleName();
     private Handler mUiHandler;
 
@@ -90,13 +84,14 @@ public class NewHomeActivity extends AppCompatActivity {
                         appData.isLoading = true;
                         mAdapter.notifyItemChanged(position);
                         try {
-                            LoadingActivity.launch(NewHomeActivity.this, appData.packageName, 0);
+                            LoadingActivity.launch(NewHomeActivity.this, appData.packageName, appData.userId);
                         } catch (Throwable e) {
                             e.printStackTrace();
                         }
                         mUiHandler.postDelayed(() -> {
                             appData.isLoading = false;
-                            mAdapter.notifyItemChanged(position);
+                            int current = mAdapter.getData().indexOf(appData);
+                            if (current >= 0) mAdapter.notifyItemChanged(current);
                         }, 3000);
                     }
                 }
@@ -142,9 +137,7 @@ public class NewHomeActivity extends AppCompatActivity {
             } else if (id == R.id.app_stop) {
                 confirmStopApp(appData);
             } else if (id == R.id.app_remove) {
-                confirmUninstall(appData, position);
-            } else if (id == R.id.app_shortcut) {
-                Toast.makeText(this, R.string.create_shortcut_success, Toast.LENGTH_SHORT).show();
+                confirmUninstall(appData);
             }
             return true;
         });
@@ -157,8 +150,9 @@ public class NewHomeActivity extends AppCompatActivity {
                 .setMessage(String.format(getString(R.string.home_menu_clear_content), appData.name))
                 .setPositiveButton(android.R.string.yes, (d, w) -> {
                     try {
-                        VirtualCore.get().clearPackage(appData.packageName);
-                        Toast.makeText(this, R.string.reboot_tips_1, Toast.LENGTH_SHORT).show();
+                        boolean cleared = VirtualCore.get().clearPackageAsUser(appData.userId, appData.packageName);
+                        Toast.makeText(this, cleared ? R.string.clone_cleared : R.string.clone_action_failed,
+                                Toast.LENGTH_SHORT).show();
                     } catch (Throwable e) {
                         Toast.makeText(this, "Failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                     }
@@ -173,8 +167,8 @@ public class NewHomeActivity extends AppCompatActivity {
                 .setMessage(String.format(getString(R.string.home_menu_kill_content), appData.name))
                 .setPositiveButton(android.R.string.yes, (d, w) -> {
                     try {
-                        VirtualCore.get().killApp(appData.packageName, 0);
-                        Toast.makeText(this, R.string.reboot_tips_1, Toast.LENGTH_SHORT).show();
+                        VirtualCore.get().killApp(appData.packageName, appData.userId);
+                        Toast.makeText(this, R.string.clone_stopped, Toast.LENGTH_SHORT).show();
                     } catch (Throwable e) {
                         Toast.makeText(this, "Failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                     }
@@ -183,16 +177,16 @@ public class NewHomeActivity extends AppCompatActivity {
                 .show();
     }
 
-    private void confirmUninstall(PackageAppData appData, int position) {
+    private void confirmUninstall(PackageAppData appData) {
         new AlertDialog.Builder(this)
                 .setTitle(R.string.home_menu_delete_title)
                 .setMessage(String.format(getString(R.string.home_menu_delete_content), appData.name))
                 .setPositiveButton(android.R.string.yes, (d, w) -> {
                     try {
-                        VirtualCore.get().uninstallPackage(appData.packageName);
-                        mAdapter.getData().remove(position);
-                        mAdapter.notifyItemRemoved(position);
-                        updateEmptyView();
+                        if (!VirtualCore.get().uninstallPackageAsUser(appData.packageName, appData.userId)) {
+                            Toast.makeText(this, R.string.clone_action_failed, Toast.LENGTH_SHORT).show();
+                        }
+                        loadApps();
                     } catch (Throwable e) {
                         Toast.makeText(this, "Failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                     }
@@ -229,7 +223,6 @@ public class NewHomeActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         loadApps();
-        alertForDoze();
     }
 
     @Override
@@ -250,7 +243,7 @@ public class NewHomeActivity extends AppCompatActivity {
                     .setMessage(R.string.settings_reboot_content)
                     .setPositiveButton(android.R.string.yes, (d, w) -> {
                         VirtualCore.get().killAllApps();
-                        Toast.makeText(this, R.string.reboot_tips_1, Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, R.string.clone_stopped, Toast.LENGTH_SHORT).show();
                     })
                     .setNegativeButton(android.R.string.no, null)
                     .show();
@@ -285,47 +278,6 @@ public class NewHomeActivity extends AppCompatActivity {
         boolean result = LoadingActivity.launch(this, packageName, usedId);
         if (!result) {
             throw new ActivityNotFoundException("can not launch activity for: " + intent);
-        }
-    }
-
-    private void alertForDoze() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
-            return;
-        }
-        PowerManager powerManager = (PowerManager) getSystemService(POWER_SERVICE);
-        if (powerManager == null) {
-            return;
-        }
-        boolean showAlert = PreferenceManager.getDefaultSharedPreferences(this).getBoolean(SHOW_DOZE_ALERT_KEY, true);
-        if (!showAlert) {
-            return;
-        }
-        if (!powerManager.isIgnoringBatteryOptimizations(getPackageName())) {
-            mUiHandler.postDelayed(() -> {
-                try {
-                    new AlertDialog.Builder(this)
-                            .setTitle(R.string.alert_for_doze_mode_title)
-                            .setMessage(R.string.alert_for_doze_mode_content)
-                            .setPositiveButton(R.string.alert_for_doze_mode_yes, (dialog, which) -> {
-                                try {
-                                    startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                                            Uri.parse("package:" + getPackageName())));
-                                } catch (Throwable e) {
-                                    try {
-                                        startActivity(new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
-                                    } catch (Throwable ex) {
-                                        PreferenceManager.getDefaultSharedPreferences(this)
-                                                .edit().putBoolean(SHOW_DOZE_ALERT_KEY, false).apply();
-                                    }
-                                }
-                            })
-                            .setNegativeButton(R.string.alert_for_doze_mode_no, (dialog, which) ->
-                                    PreferenceManager.getDefaultSharedPreferences(this)
-                                            .edit().putBoolean(SHOW_DOZE_ALERT_KEY, false).apply())
-                            .show();
-                } catch (Throwable ignored) {
-                }
-            }, 1500);
         }
     }
 }

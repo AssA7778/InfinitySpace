@@ -26,7 +26,6 @@ import io.virtualapp.abs.ui.VUiKit;
 import io.virtualapp.home.models.AppData;
 import io.virtualapp.home.models.AppInfo;
 import io.virtualapp.home.models.AppInfoLite;
-import io.virtualapp.home.models.MultiplePackageAppData;
 import io.virtualapp.home.models.PackageAppData;
 import io.virtualapp.utils.HanziToPinyin;
 
@@ -85,7 +84,7 @@ public class AppRepository implements AppDataSource {
                 int[] userIds = info.getInstalledUsers();
                 for (int userId : userIds) {
                     if (userId != 0) {
-                        models.add(new MultiplePackageAppData(data, userId));
+                        models.add(new PackageAppData(data, userId, !info.isLaunched(userId)));
                     }
                 }
             }

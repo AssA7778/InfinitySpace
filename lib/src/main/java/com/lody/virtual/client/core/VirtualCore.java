@@ -56,7 +56,6 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
-import me.weishu.reflection.Reflection;
 import com.lody.virtual.client.hiddenapibypass.HiddenApiBypass;
 import mirror.android.app.ActivityThread;
 import android.util.Log;
@@ -184,23 +183,12 @@ public final class VirtualCore {
             if (Looper.myLooper() != Looper.getMainLooper()) {
                 throw new IllegalStateException("VirtualCore.startup() must called in main thread.");
             }
-            // Try Android 14-compatible bypass first, then legacy approach
-            boolean bypassed = false;
             try {
-                bypassed = HiddenApiBypass.exemptAll();
+                boolean bypassed = HiddenApiBypass.exemptAll();
                 Log.i("VirtualCore", "HiddenApiBypass.exemptAll() = " + bypassed);
             } catch (Throwable e) {
                 Log.w("VirtualCore", "HiddenApiBypass failed", e);
             }
-            if (!bypassed) {
-                try {
-                    Reflection.unseal(context);
-                    Log.i("VirtualCore", "Reflection.unseal() succeeded");
-                } catch (Throwable e) {
-                    Log.w("VirtualCore", "Reflection.unseal() failed", e);
-                }
-            }
-
             VASettings.STUB_CP_AUTHORITY = context.getPackageName() + "." + VASettings.STUB_DEF_AUTHORITY;
             ServiceManagerNative.SERVICE_CP_AUTH = context.getPackageName() + "." + ServiceManagerNative.SERVICE_DEF_AUTH;
             this.context = context;
@@ -412,10 +400,6 @@ public final class VirtualCore {
         }
     }
 
-    public boolean isXposedEnabled() {
-        return !VirtualCore.get().getContext().getFileStreamPath(".disable_xposed").exists();
-    }
-
     public boolean isAppInstalled(String pkg) {
         try {
             return getService().isAppInstalled(pkg);
@@ -426,8 +410,9 @@ public final class VirtualCore {
 
     public boolean isPackageLaunchable(String packageName) {
         InstalledAppInfo info = getInstalledAppInfo(packageName, 0);
-        return info != null
-                && getLaunchIntent(packageName, info.getInstalledUsers()[0]) != null;
+        if (info == null) return false;
+        int[] users = info.getInstalledUsers();
+        return users.length > 0 && getLaunchIntent(packageName, users[0]) != null;
     }
 
     public Intent getLaunchIntent(String packageName, int userId) {
