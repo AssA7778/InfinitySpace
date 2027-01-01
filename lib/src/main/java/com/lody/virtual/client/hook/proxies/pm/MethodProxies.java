@@ -869,22 +869,6 @@ class MethodProxies {
         }
     }
 
-    static class checkUidSignatures extends MethodProxy {
-
-        @Override
-        public String getMethodName() {
-            return "checkUidSignatures";
-        }
-
-        @Override
-        public Object call(Object who, Method method, Object... args) throws Throwable {
-            int uid1 = ((Number) args[0]).intValue();
-            int uid2 = ((Number) args[1]).intValue();
-            // TODO: verify the signatures by uid.
-            return PackageManager.SIGNATURE_MATCH;
-        }
-    }
-
     static class getNameForUid extends MethodProxy {
 
         @Override
