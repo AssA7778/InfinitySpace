@@ -1,0 +1,13 @@
+<resources>
+    <string name="diagnostics">Diagnostics</string>
+    <string name="diagnostic_summary">Local launch and crash history. Messages and intent data are omitted. Review before copying or saving.</string>
+    <string name="diagnostic_copy">Copy report</string>
+    <string name="diagnostic_export">Export file</string>
+    <string name="diagnostic_saved">Report saved</string>
+    <string name="diagnostic_copied">Report copied</string>
+    <string name="diagnostic_failed">Cannot save or copy the report. Try another location.</string>
+    <string name="launch_error">Could not open this clone. See Settings → Diagnostics for launch errors.</string>
+    <string name="modules_unavailable">Modules are unavailable in the standalone diagnostics build.</string>
+    <string name="guest_crash">A clone closed after a Java error. See Settings → Diagnostics.</string>
+    <string name="clone_action_failed">Could not complete the action for this clone.</string>
+</resources>

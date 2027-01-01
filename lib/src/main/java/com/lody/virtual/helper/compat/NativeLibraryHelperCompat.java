@@ -1,5 +1,7 @@
 package com.lody.virtual.helper.compat;
 
+import com.lody.virtual.diagnostics.Diagnostics;
+
 import android.annotation.TargetApi;
 import android.os.Build;
 import android.os.SystemClock;
@@ -42,44 +44,35 @@ public class NativeLibraryHelperCompat {
 	@TargetApi(Build.VERSION_CODES.LOLLIPOP)
 	private static int copyNativeBinariesAfterL(File apkFile, File sharedLibraryDir) {
 		try {
-			Object handle = NativeLibraryHelper.Handle.create.call(apkFile);
-			if (handle == null) {
-				return -1;
-			}
+			Set<String> abis = getABIsFromApk(apkFile.getAbsolutePath());
+			if (abis == null || abis.isEmpty()) return 0;
 
-			String abi = null;
-			Set<String> abiSet = getABIsFromApk(apkFile.getAbsolutePath());
-			if (abiSet == null || abiSet.isEmpty()) {
-				return 0;
-			}
-			boolean is64Bit = VMRuntime.is64Bit.call(VMRuntime.getRuntime.call());
-			if (is64Bit && isVM64(abiSet)) {
-				if (Build.SUPPORTED_64_BIT_ABIS.length > 0) {
-					int abiIndex = NativeLibraryHelper.findSupportedAbi.call(handle, Build.SUPPORTED_64_BIT_ABIS);
-					if (abiIndex >= 0) {
-						abi = Build.SUPPORTED_64_BIT_ABIS[abiIndex];
-					}
-				}
-			} else {
-				if (Build.SUPPORTED_32_BIT_ABIS.length > 0) {
-					int abiIndex = NativeLibraryHelper.findSupportedAbi.call(handle, Build.SUPPORTED_32_BIT_ABIS);
-					if (abiIndex >= 0) {
-						abi = Build.SUPPORTED_32_BIT_ABIS[abiIndex];
-					}
-				}
-			}
-
+			// A 32-bit config split must never overwrite a 64-bit library
+			// with the same basename in the shared extraction directory.
+			boolean is64 = VMRuntime.is64Bit.call(VMRuntime.getRuntime.call());
+			String abi = selectAbi(abis, is64 ? Build.SUPPORTED_64_BIT_ABIS : Build.SUPPORTED_32_BIT_ABIS);
 			if (abi == null) {
-				VLog.e(TAG, "Not match any abi [%s].", apkFile.getPath());
+				Diagnostics.event("native split incompatible with process ABI", null);
 				return -1;
 			}
-			return NativeLibraryHelper.copyNativeBinaries.call(handle, sharedLibraryDir, abi);
+			try (java.io.Closeable handle = (java.io.Closeable)
+					NativeLibraryHelper.Handle.create.callWithException(apkFile)) {
+				if (handle == null) throw new IllegalStateException("Missing APK handle");
+				int result = NativeLibraryHelper.copyNativeBinaries.callWithException(handle, sharedLibraryDir, abi);
+				if (result < 0) Diagnostics.event("native extraction failed code=" + result, null);
+				return result;
+			}
 		} catch (Throwable e) {
-			VLog.d(TAG, "copyNativeBinaries with error : %s", e.getLocalizedMessage());
-			e.printStackTrace();
+			Diagnostics.event("native extraction error", e);
+			return -1;
 		}
+	}
 
-		return -1;
+	static String selectAbi(Set<String> available, String[] supported) {
+		for (String abi : supported) {
+			if (available.contains(abi)) return abi;
+		}
+		return null;
 	}
 
 	@TargetApi(Build.VERSION_CODES.LOLLIPOP)
@@ -93,7 +86,7 @@ public class NativeLibraryHelperCompat {
 		}
 
 		for (String supportedAbi : supportedABIs) {
-			if ("arm64-v8a".endsWith(supportedAbi) || "x86_64".equals(supportedAbi) || "mips64".equals(supportedAbi)) {
+			if ("arm64-v8a".equals(supportedAbi) || "x86_64".equals(supportedAbi) || "mips64".equals(supportedAbi)) {
 				return true;
 			}
 		}
@@ -130,7 +123,7 @@ public class NativeLibraryHelperCompat {
 				if (name.contains("../")) {
 					continue;
 				}
-				if (name.startsWith("lib/") && !entry.isDirectory() && name.endsWith(".so")) {
+				if (name.startsWith("lib/") && name.lastIndexOf('/') > 4 && !entry.isDirectory() && name.endsWith(".so")) {
 					String supportedAbi = name.substring(name.indexOf("/") + 1, name.lastIndexOf("/"));
 					supportedABIs.add(supportedAbi);
 				}

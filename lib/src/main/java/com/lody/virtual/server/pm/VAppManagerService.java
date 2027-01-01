@@ -1,5 +1,7 @@
 package com.lody.virtual.server.pm;
 
+import com.lody.virtual.diagnostics.Diagnostics;
+
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
@@ -133,6 +135,23 @@ public class VAppManagerService extends IAppManager.Stub {
                 return false;
             }
         }
+        if (!ps.dependSystem && Build.VERSION.SDK_INT >= 34) {
+            File directory = VEnvironment.getDataAppPackageDirectory(ps.packageName);
+            try {
+                if (!PrivateApk.protectExisting(directory, ps.apkPath)) {
+                    Diagnostics.event("base APK protection unavailable", null);
+                }
+                if (ps.splitCodePaths != null) {
+                    for (String split : ps.splitCodePaths) {
+                        if (!PrivateApk.protectExisting(directory, split)) {
+                            Diagnostics.event("split APK protection unavailable", null);
+                        }
+                    }
+                }
+            } catch (IOException | SecurityException error) {
+                Diagnostics.event("APK protection failed", error);
+            }
+        }
         chmodPackageDictionary(cacheFile);
         PackageCacheManager.put(pkg, ps);
         BroadcastSystem.get().startApp(pkg);
@@ -232,17 +251,11 @@ public class VAppManagerService extends IAppManager.Stub {
 
         if (!dependSystem) {
             File privatePackageFile = new File(appDir, "base.apk");
-            File parentFolder = privatePackageFile.getParentFile();
-            if (!parentFolder.exists() && !parentFolder.mkdirs()) {
-                VLog.w(TAG, "Warning: unable to create folder : " + privatePackageFile.getPath());
-            } else if (privatePackageFile.exists() && !privatePackageFile.delete()) {
-                VLog.w(TAG, "Warning: unable to delete file : " + privatePackageFile.getPath());
-            }
             File baseApkFile = packageFile.isFile() ? packageFile : new File(pkg.baseCodePath);
             try {
-                FileUtils.copyFile(baseApkFile, privatePackageFile);
+                PrivateApk.copy(baseApkFile, privatePackageFile);
             } catch (IOException e) {
-                privatePackageFile.delete();
+                Diagnostics.event("base copy failed", e);
                 return InstallResult.makeFailure("Unable to copy the package file.");
             }
             // copy lib in base apk
@@ -258,12 +271,12 @@ public class VAppManagerService extends IAppManager.Stub {
                     String splitName = pkg.splitNames[i];
                     File privateSplitFile = new File(appDir, splitName + ".apk");
                     try {
-                        FileUtils.copyFile(new File(pkg.splitCodePaths[i]), privateSplitFile);
+                        PrivateApk.copy(new File(pkg.splitCodePaths[i]), privateSplitFile);
 
                         // copy lib in split apk
                         NativeLibraryHelperCompat.copyNativeBinaries(privateSplitFile, libDir);
                     } catch (IOException e) {
-                        privateSplitFile.delete();
+                        Diagnostics.event("split copy failed", e);
                         return InstallResult.makeFailure("Unable to copy split: " + splitName);
                     }
                     splitCodePaths[i] = privateSplitFile.getPath();
@@ -274,7 +287,7 @@ public class VAppManagerService extends IAppManager.Stub {
         if (existOne != null) {
             PackageCacheManager.remove(pkg.packageName);
         }
-        chmodPackageDictionary(packageFile);
+
         PackageSetting ps;
         if (existSetting != null) {
             ps = existSetting;
@@ -379,9 +392,9 @@ public class VAppManagerService extends IAppManager.Stub {
             if (userIds.length == 1) {
                 clearPackage(packageName);
             } else {
-                // Just hidden it
+                // Clearing a clone must not uninstall it.
                 VActivityManagerService.get().killAppByPkg(packageName, userId);
-                ps.setInstalled(userId, false);
+                ps.setLaunched(userId, false);
                 mPersistenceLayer.save();
                 FileUtils.deleteDir(VEnvironment.getDataUserPackageDirectory(userId, packageName));
                 FileUtils.deleteDir(VEnvironment.getVirtualPrivateStorageDir(userId, packageName));

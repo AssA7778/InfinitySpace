@@ -1,5 +1,7 @@
 package android.app;
 
+import com.lody.virtual.diagnostics.Diagnostics;
+
 import android.app.ActivityThread.ActivityClientRecord;
 import android.app.servertransaction.PendingTransactionActions;
 import android.app.servertransaction.TransactionExecutor;
@@ -279,15 +281,13 @@ public class TransactionHandlerProxy extends ClientTransactionHandler {
                 return null;
             }
             VActivityManager.get().processRestarted(info.packageName, info.processName, saveInstance.userId);
-            // getH().sendMessageAtFrontOfQueue(Message.obtain(msg));
-            Log.i(TAG, "restart process, return");
-            return handleLaunchActivity(r, pendingActions, customIntent);
+            if (VClientImpl.get().getToken() == null) {
+                Diagnostics.event("process restart returned no token", null);
+                throw new IllegalStateException("Virtual process restart failed");
+            }
         }
         if (!VClientImpl.get().isBound()) {
             VClientImpl.get().bindApplicationForActivity(info.packageName, info.processName, intent);
-            // getH().sendMessageAtFrontOfQueue(Message.obtain(msg));
-            Log.i(TAG, "rebound application, return");
-            return handleLaunchActivity(r, pendingActions, customIntent);
         }
         int taskId = IActivityManager.getTaskForActivity.call(
                 ActivityManagerNative.getDefault.call(),
@@ -330,13 +330,13 @@ public class TransactionHandlerProxy extends ClientTransactionHandler {
                 return null;
             }
             VActivityManager.get().processRestarted(info.packageName, info.processName, saveInstance.userId);
-            Log.i(TAG, "restart process, return");
-            return handleLaunchActivity(r, pendingActions, deviceId, customIntent);
+            if (VClientImpl.get().getToken() == null) {
+                Diagnostics.event("process restart returned no token", null);
+                throw new IllegalStateException("Virtual process restart failed");
+            }
         }
         if (!VClientImpl.get().isBound()) {
             VClientImpl.get().bindApplicationForActivity(info.packageName, info.processName, intent);
-            Log.i(TAG, "rebound application, return");
-            return handleLaunchActivity(r, pendingActions, deviceId, customIntent);
         }
         int taskId = IActivityManager.getTaskForActivity.call(
                 ActivityManagerNative.getDefault.call(),

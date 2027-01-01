@@ -1,5 +1,7 @@
 package io.virtualapp.home;
 
+import com.lody.virtual.diagnostics.Diagnostics;
+
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
@@ -33,6 +35,7 @@ import io.virtualapp.VCommends;
 import io.virtualapp.home.adapters.HomeAppAdapter;
 import io.virtualapp.home.models.AppData;
 import io.virtualapp.home.models.PackageAppData;
+import io.virtualapp.home.models.MultiplePackageAppData;
 import io.virtualapp.home.repo.AppRepository;
 import io.virtualapp.settings.SettingsActivity;
 
@@ -84,6 +87,11 @@ public class NewHomeActivity extends AppCompatActivity {
         mAdapter.setOnAppClickListener(new HomeAppAdapter.OnAppClickListener() {
             @Override
             public void onAppClick(AppData data, int position) {
+                if (data instanceof MultiplePackageAppData) {
+                    MultiplePackageAppData clone = (MultiplePackageAppData) data;
+                    LoadingActivity.launch(NewHomeActivity.this, clone.appInfo.packageName, clone.userId);
+                    return;
+                }
                 if (data instanceof PackageAppData) {
                     PackageAppData appData = (PackageAppData) data;
                     if (!appData.isLoading) {
@@ -142,7 +150,7 @@ public class NewHomeActivity extends AppCompatActivity {
             } else if (id == R.id.app_stop) {
                 confirmStopApp(appData);
             } else if (id == R.id.app_remove) {
-                confirmUninstall(appData, position);
+                confirmUninstall(appData);
             } else if (id == R.id.app_shortcut) {
                 Toast.makeText(this, R.string.create_shortcut_success, Toast.LENGTH_SHORT).show();
             }
@@ -157,7 +165,10 @@ public class NewHomeActivity extends AppCompatActivity {
                 .setMessage(String.format(getString(R.string.home_menu_clear_content), appData.name))
                 .setPositiveButton(android.R.string.yes, (d, w) -> {
                     try {
-                        VirtualCore.get().clearPackage(appData.packageName);
+                        if (!VirtualCore.get().clearPackageAsUser(0, appData.packageName)) {
+                            Toast.makeText(this, R.string.clone_action_failed, Toast.LENGTH_SHORT).show();
+                            return;
+                        }
                         Toast.makeText(this, R.string.reboot_tips_1, Toast.LENGTH_SHORT).show();
                     } catch (Throwable e) {
                         Toast.makeText(this, "Failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
@@ -183,16 +194,17 @@ public class NewHomeActivity extends AppCompatActivity {
                 .show();
     }
 
-    private void confirmUninstall(PackageAppData appData, int position) {
+    private void confirmUninstall(PackageAppData appData) {
         new AlertDialog.Builder(this)
                 .setTitle(R.string.home_menu_delete_title)
                 .setMessage(String.format(getString(R.string.home_menu_delete_content), appData.name))
                 .setPositiveButton(android.R.string.yes, (d, w) -> {
                     try {
-                        VirtualCore.get().uninstallPackage(appData.packageName);
-                        mAdapter.getData().remove(position);
-                        mAdapter.notifyItemRemoved(position);
-                        updateEmptyView();
+                        if (!VirtualCore.get().uninstallPackageAsUser(appData.packageName, 0)) {
+                            Toast.makeText(this, R.string.clone_action_failed, Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+                        loadApps();
                     } catch (Throwable e) {
                         Toast.makeText(this, "Failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                     }
@@ -228,6 +240,9 @@ public class NewHomeActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (Diagnostics.consumeCrashNotice()) {
+            Toast.makeText(this, R.string.guest_crash, Toast.LENGTH_LONG).show();
+        }
         loadApps();
         alertForDoze();
     }

@@ -321,6 +321,10 @@ public class PackageParserEx {
         ai.publicSourceDir = ps.apkPath;
         ai.sourceDir = ps.apkPath;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            if (Build.VERSION.SDK_INT >= 26 && ps.splitCodePaths != null && p.splitNames != null
+                    && p.splitNames.length == ps.splitCodePaths.length) {
+                ai.splitNames = p.splitNames.clone();
+            }
             ai.splitSourceDirs = ps.splitCodePaths;
             ai.splitPublicSourceDirs = ps.splitCodePaths;
 

@@ -1,5 +1,7 @@
 package com.lody.virtual.client.ipc;
 
+import com.lody.virtual.diagnostics.Diagnostics;
+
 import android.app.Activity;
 import android.app.IServiceConnection;
 import android.app.Notification;
@@ -100,7 +102,7 @@ public class VActivityManager {
         try {
             getService().onActivityCreated(component, caller, token, intent, affinity, taskId, launchMode, flags);
         } catch (RemoteException e) {
-            e.printStackTrace();
+            Diagnostics.event("Binder onActivityCreated failed", e);
         }
         return r;
     }
@@ -283,7 +285,7 @@ public class VActivityManager {
         try {
             getService().processRestarted(packageName, processName, userId);
         } catch (RemoteException e) {
-            e.printStackTrace();
+            Diagnostics.event("Binder processRestarted failed", e);
         }
     }
 
@@ -363,7 +365,7 @@ public class VActivityManager {
         try {
             getService().appDoneExecuting();
         } catch (RemoteException e) {
-            e.printStackTrace();
+            Diagnostics.event("Binder appDoneExecuting failed", e);
         }
     }
 

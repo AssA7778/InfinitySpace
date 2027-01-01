@@ -605,9 +605,9 @@ public class VPackageManagerService extends IPackageManager.Stub {
         synchronized (mPackages) {
             for (VPackage.ProviderComponent p : mProvidersByComponent.values()) {
                 PackageSetting ps = (PackageSetting) p.owner.mExtras;
-                if (processName == null || ps.appId == VUserHandle.getAppId(vuid) && p.info.processName.equals(processName)) {
+                if (processName == null || ps.appId == VUserHandle.getAppId(vuid) && processName.equals(p.info.processName)) {
                     ProviderInfo providerInfo = PackageParserEx.generateProviderInfo(p, flags, ps.readUserState(userId), userId);
-                    finalList.add(providerInfo);
+                    if (providerInfo != null) finalList.add(providerInfo);
                 }
             }
         }

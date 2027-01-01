@@ -39,3 +39,4 @@ obj/
 # ProGuard
 proguard/mapping.txt
 test
+!lib/src/test/

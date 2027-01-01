@@ -1,5 +1,7 @@
 package io.virtualapp.delegate;
 
+import com.lody.virtual.diagnostics.Diagnostics;
+
 import android.annotation.SuppressLint;
 import android.app.Application;
 import android.content.pm.ApplicationInfo;
@@ -19,6 +21,11 @@ public class BaseCrashHandler implements CrashHandler {
     @SuppressLint("ApplySharedPref")
     @Override
     public void handleUncaughtException(Thread t, Throwable e) {
+        if (t == Looper.getMainLooper().getThread()) {
+            Diagnostics.guestCrash(e);
+        } else {
+            Diagnostics.event("uncaught worker exception", e);
+        }
         // Debug: log state at crash time for WebView/Chromium issues
         try {
             if (e instanceof ExceptionInInitializerError || e.getCause() instanceof NullPointerException) {

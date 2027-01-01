@@ -1,5 +1,7 @@
 package com.lody.virtual.client.hook.delegate;
 
+import com.lody.virtual.diagnostics.Diagnostics;
+
 import android.app.Activity;
 import android.app.Application;
 import android.app.Instrumentation;
@@ -74,6 +76,7 @@ public final class AppInstrumentation extends InstrumentationDelegate implements
         if (icicle != null) {
             BundleCompat.clearParcelledData(icicle);
         }
+        Diagnostics.event("activity create", null);
         VirtualCore.get().getComponentDelegate().beforeActivityCreate(activity);
         IBinder token = mirror.android.app.Activity.mToken.get(activity);
         ActivityClientRecord r = VActivityManager.get().getActivityRecord(token);
@@ -107,6 +110,7 @@ public final class AppInstrumentation extends InstrumentationDelegate implements
         try {
             super.callActivityOnCreate(activity, icicle);
         } catch (Throwable e) {
+            Diagnostics.event("activity creation failed", e);
             VLog.e(TAG, "activity crashed when call onCreate, clearing", e);
             // 1. tell ui that we launched(failed)
             Intent intent = activity.getIntent();
@@ -124,6 +128,7 @@ public final class AppInstrumentation extends InstrumentationDelegate implements
         try {
             return super.newActivity(clazz, context, token, application, intent, info, title, parent, id, lastNonConfigurationInstance);
         } catch (Throwable e) {
+            Diagnostics.event("activity creation failed", e);
             VLog.e(TAG, "activity crashed when call newActivity, clearing", e);
             // 1. tell ui that we launched(failed)
             callUiCallback(intent, false);
@@ -137,6 +142,7 @@ public final class AppInstrumentation extends InstrumentationDelegate implements
         try {
             return super.newActivity(cl, className, intent);
         } catch (Throwable e) {
+            Diagnostics.event("activity creation failed", e);
             VLog.e(TAG, "activity crashed when call newActivity, clearing", e);
             // 1. tell ui that we launched(failed)
             callUiCallback(intent, false);
@@ -155,6 +161,7 @@ public final class AppInstrumentation extends InstrumentationDelegate implements
 
     @Override
     public void callActivityOnResume(Activity activity) {
+        Diagnostics.event("activity resume", null);
         VirtualCore.get().getComponentDelegate().beforeActivityResume(activity);
         VActivityManager.get().onActivityResumed(activity);
         super.callActivityOnResume(activity);
@@ -167,6 +174,7 @@ public final class AppInstrumentation extends InstrumentationDelegate implements
 
     @Override
     public void callActivityOnDestroy(Activity activity) {
+        Diagnostics.event("activity destroy", null);
         VirtualCore.get().getComponentDelegate().beforeActivityDestroy(activity);
         super.callActivityOnDestroy(activity);
         VirtualCore.get().getComponentDelegate().afterActivityDestroy(activity);

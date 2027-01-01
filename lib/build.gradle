@@ -1,6 +1,7 @@
 apply plugin: 'com.android.library'
 
 android {
+    sourceSets.main.java.srcDir(project.hasProperty("diagnostic") ? "src/standalone/java" : "src/modules/java")
     compileSdkVersion 30
     buildToolsVersion '30.0.0'
 
@@ -28,6 +29,9 @@ android {
     }
     ndkVersion "21.4.7075529"
     compileOptions {
+        // Resolve local framework stubs with their consumers, including
+        // ActivityOptions.SceneTransitionInfo which is absent in android.jar.
+        incremental false
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
     }
@@ -44,14 +48,17 @@ android {
 
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
-    api("me.weishu.exposed:exposed-core:0.8.1") {
-        exclude group: 'me.weishu', module: 'free_reflection'
-        exclude group: 'me.weishu', module: 'epic'
-        exclude group: 'me.weishu.exposed', module: 'exposed-xposedapi'
+    if (!project.hasProperty("diagnostic")) {
+        api("me.weishu.exposed:exposed-core:0.8.1") {
+            exclude group: 'me.weishu', module: 'free_reflection'
+            exclude group: 'me.weishu', module: 'epic'
+            exclude group: 'me.weishu.exposed', module: 'exposed-xposedapi'
+        }
+        implementation "me.weishu:free_reflection:3.0.1"
+        implementation "me.weishu:epic:0.11.1"
+        implementation "me.weishu.exposed:exposed-xposedapi:0.4.6"
     }
-    implementation "me.weishu:free_reflection:3.0.1"
-    implementation "me.weishu:epic:0.11.1"
-    implementation "me.weishu.exposed:exposed-xposedapi:0.4.6"
+    testImplementation "junit:junit:4.13.2"
     implementation "org.lsposed.hiddenapibypass:hiddenapibypass:6.1"
 }
 

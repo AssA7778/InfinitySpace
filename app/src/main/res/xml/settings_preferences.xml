@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <Preference android:key="diagnostics" android:title="@string/diagnostics"
+        android:summary="@string/diagnostic_summary" android:persistent="false" />
     <Preference
         android:key="settings_add_app"
         android:persistent="false"

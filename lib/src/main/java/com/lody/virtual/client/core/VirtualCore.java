@@ -56,7 +56,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
-import me.weishu.reflection.Reflection;
+import com.lody.virtual.client.Modules;
 import com.lody.virtual.client.hiddenapibypass.HiddenApiBypass;
 import mirror.android.app.ActivityThread;
 import android.util.Log;
@@ -192,9 +192,9 @@ public final class VirtualCore {
             } catch (Throwable e) {
                 Log.w("VirtualCore", "HiddenApiBypass failed", e);
             }
-            if (!bypassed) {
+            if (!bypassed && Modules.AVAILABLE) {
                 try {
-                    Reflection.unseal(context);
+                    Modules.legacySetup(context);
                     Log.i("VirtualCore", "Reflection.unseal() succeeded");
                 } catch (Throwable e) {
                     Log.w("VirtualCore", "Reflection.unseal() failed", e);
@@ -413,7 +413,7 @@ public final class VirtualCore {
     }
 
     public boolean isXposedEnabled() {
-        return !VirtualCore.get().getContext().getFileStreamPath(".disable_xposed").exists();
+        return Modules.AVAILABLE && !VirtualCore.get().getContext().getFileStreamPath(".disable_xposed").exists();
     }
 
     public boolean isAppInstalled(String pkg) {

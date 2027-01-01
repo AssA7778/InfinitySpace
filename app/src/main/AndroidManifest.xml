@@ -30,7 +30,7 @@
         android:name=".XApp"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
-        android:label="@string/vxp"
+        android:label="${appLabel}"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:theme="@style/AppTheme"
         tools:replace="android:theme,android:icon,android:label">
@@ -71,6 +71,7 @@
 
         <activity android:name=".home.NewHomeActivity" />
 
+        <activity android:name=".settings.DiagnosticsActivity" android:exported="false" />
         <activity
             android:name=".settings.SettingsActivity"
             android:label="@string/settings_title"

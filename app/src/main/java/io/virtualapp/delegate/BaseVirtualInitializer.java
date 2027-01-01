@@ -5,8 +5,7 @@ import android.app.Application;
 import com.lody.virtual.client.core.VirtualCore;
 import com.lody.virtual.os.VEnvironment;
 
-import jonathanfinerty.once.Once;
-import me.weishu.exposed.LogcatService;
+import com.lody.virtual.client.Modules;
 
 import static io.virtualapp.XApp.XPOSED_INSTALLER_PACKAGE;
 
@@ -24,10 +23,6 @@ public class BaseVirtualInitializer extends VirtualCore.VirtualInitializer {
         this.virtualCore = core;
     }
 
-    @Override
-    public void onMainProcess() {
-        Once.initialise(application);
-    }
 
     @Override
     public void onVirtualProcess() {
@@ -42,7 +37,9 @@ public class BaseVirtualInitializer extends VirtualCore.VirtualInitializer {
         virtualCore.setTaskDescriptionDelegate(new MyTaskDescDelegate());
 
         // ensure the logcat service alive when every virtual process start.
-        LogcatService.start(application, VEnvironment.getDataUserPackageDirectory(0, XPOSED_INSTALLER_PACKAGE));
+        if (Modules.AVAILABLE) {
+            Modules.startLogging(application, VEnvironment.getDataUserPackageDirectory(0, XPOSED_INSTALLER_PACKAGE));
+        }
     }
 
     @Override

@@ -55,6 +55,9 @@ public class ShortcutServiceStub extends BinderInvocationProxy {
         addMethodProxy(new ReplaceCallingPkgMethodProxy("onApplicationActive"));
         addMethodProxy(new ReplaceCallingPkgMethodProxy("removeAllDynamicShortcuts"));
 
+        // Modern ShortcutManager routes pinned, manifest and dynamic reads
+        // through a single Binder method, even for getPinnedShortcuts().
+        addMethodProxy(new ShortcutQuery());
         addMethodProxy(new ReplaceCallingPkgMethodProxy("getPinnedShortcuts"));
         addMethodProxy(new ReplacePkgAndShortcutMethodProxy("requestPinShortcut"));
     }

@@ -1,5 +1,7 @@
 package io.virtualapp;
 
+import com.lody.virtual.diagnostics.Diagnostics;
+
 import android.app.Application;
 import android.content.Context;
 import android.os.Build;
@@ -33,6 +35,7 @@ public class XApp extends Application {
     protected void attachBaseContext(Context base) {
         gApp = this;
         super.attachBaseContext(base);
+        Diagnostics.install(base);
 //        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
 //            NativeEngine.disableJit(Build.VERSION.SDK_INT);
 //        }
@@ -41,6 +44,7 @@ public class XApp extends Application {
         try {
             VirtualCore.get().startup(base);
         } catch (Throwable e) {
+            Diagnostics.event("host startup failed", e);
             e.printStackTrace();
         }
         // On Android 14+ (API 34+), auto-disable Xposed on first launch since

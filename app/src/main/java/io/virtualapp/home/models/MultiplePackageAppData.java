@@ -29,7 +29,7 @@ public class MultiplePackageAppData implements AppData {
                 icon = state.newDrawable();
             }
         }
-        name = target.name;
+        name = target.name + " (" + (userId + 1) + ")";
     }
 
     @Override

@@ -78,7 +78,10 @@ public class SettingsActivity extends AppCompatActivity {
             super.onCreate(savedInstanceState);
             addPreferencesFromResource(R.xml.settings_preferences);
 
-            // Setup allow rotation preference
+            findPreference("diagnostics").setOnPreferenceClickListener(pref -> {
+                startActivity(new Intent(getActivity(), DiagnosticsActivity.class));
+                return true;
+            });
 
             Preference addApp = findPreference(ADD_APP_KEY);
             Preference moduleManage = findPreference(MODULE_MANAGE_KEY);
@@ -128,6 +131,11 @@ public class SettingsActivity extends AppCompatActivity {
                 disableXposed.setSummary("Xposed may be unstable on Android 14+. Enable at your own risk.");
             }
 
+            if (!com.lody.virtual.client.Modules.AVAILABLE) {
+                disableXposed.setChecked(true);
+                disableXposed.setEnabled(false);
+                disableXposed.setSummary(R.string.modules_unavailable);
+            }
             if (!xposedEnabled) {
                 getPreferenceScreen().removePreference(moduleManage);
                 getPreferenceScreen().removePreference(recommend);

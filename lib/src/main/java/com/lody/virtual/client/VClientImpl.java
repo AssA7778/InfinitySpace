@@ -1,5 +1,7 @@
 package com.lody.virtual.client;
 
+import com.lody.virtual.diagnostics.Diagnostics;
+
 import android.annotation.SuppressLint;
 import android.app.Application;
 import android.app.Instrumentation;
@@ -21,7 +23,6 @@ import android.os.IBinder;
 import android.os.IInterface;
 import android.os.Looper;
 import android.os.Message;
-import android.os.Process;
 import android.os.RemoteException;
 import android.os.StrictMode;
 import android.system.ErrnoException;
@@ -63,7 +64,7 @@ import java.util.Map;
 import java.util.Set;
 
 import dalvik.system.DelegateLastClassLoader;
-import me.weishu.exposed.ExposedBridge;
+
 import mirror.android.app.ActivityThread;
 import mirror.android.app.ActivityThreadNMR1;
 import mirror.android.app.ContextImpl;
@@ -95,7 +96,7 @@ public final class VClientImpl extends IVClient.Stub {
     @SuppressLint("StaticFieldLeak")
     private static final VClientImpl gClient = new VClientImpl();
     private final H mH = new H();
-    private ConditionVariable mTempLock;
+    private volatile ConditionVariable mTempLock;
     private Instrumentation mInstrumentation = AppInstrumentation.getDefault();
     private IBinder token;
     private int vuid;
@@ -210,27 +211,23 @@ public final class VClientImpl extends IVClient.Stub {
             );
         } else {
             if (BuildCompat.isQ()) {
-                // On Android 12+ (S), handleNewIntent takes ActivityClientRecord instead of IBinder.
-                // Look up the ActivityClientRecord from the token.
-                if (Build.VERSION.SDK_INT >= 31) { // Android 12 (S)
-                    try {
-                        Object mainThread = VirtualCore.mainThread();
-                        // Get the mActivities map from ActivityThread
-                        Map<IBinder, ?> activities = (Map<IBinder, ?>) mirror.android.app.ActivityThread.TYPE
-                                .getDeclaredField("mActivities").get(mainThread);
-                        if (activities != null) {
-                            Object activityClientRecord = activities.get(data.token);
-                            if (activityClientRecord != null) {
-                                ActivityThread.handleNewIntent.call(mainThread, activityClientRecord, Collections.singletonList(intent));
-                                return;
-                            }
+                // S+ expects ActivityClientRecord, not the token. Never retry a guest
+                // callback with the wrong argument type (or deliver it twice).
+                Object thread = VirtualCore.mainThread();
+                try {
+                    Object target = data.token;
+                    if (Build.VERSION.SDK_INT >= 31) {
+                        Map<?, ?> activities = ActivityThread.mActivities.get(thread);
+                        target = activities.get(data.token);
+                        if (target == null) {
+                            Diagnostics.event("new intent: activity gone", null);
+                            return;
                         }
-                    } catch (Throwable e) {
-                        VLog.w(TAG, "Failed to get ActivityClientRecord for handleNewIntent", e);
                     }
+                    ActivityThread.handleNewIntent.callWithException(thread, target, Collections.singletonList(intent));
+                } catch (Throwable failure) {
+                    Diagnostics.event("new intent delivery failed", failure);
                 }
-                // Fallback for older Android versions
-                ActivityThread.handleNewIntent.call(VirtualCore.mainThread(), data.token, Collections.singletonList(intent));
             } else {
                 ActivityThreadNMR1.performNewIntents.call(
                         VirtualCore.mainThread(),
@@ -255,7 +252,6 @@ public final class VClientImpl extends IVClient.Stub {
                 @Override
                 public void run() {
                     bindApplicationNoCheck(packageName, processName, lock);
-                    lock.open();
                 }
             });
             lock.block();
@@ -263,11 +259,36 @@ public final class VClientImpl extends IVClient.Stub {
     }
 
     private void bindApplicationNoCheck(String packageName, String processName, ConditionVariable lock) {
-        VDeviceInfo deviceInfo = getDeviceInfo();
+        try {
+            bindGuest(packageName, processName, lock);
+        } catch (Throwable failure) {
+            Diagnostics.event("application binding failed", failure);
+            try {
+                VActivityManager.get().appDoneExecuting();
+            } catch (RuntimeException binderFailure) {
+                Diagnostics.event("binding completion failed", binderFailure);
+            }
+            if (mUiCallback != null) {
+                try {
+                    mUiCallback.onOpenFailed(packageName, VUserHandle.myUserId());
+                } catch (RemoteException | RuntimeException binderFailure) {
+                    Diagnostics.event("launch callback failed", binderFailure);
+                }
+            }
+            throw failure;
+        } finally {
+            lock.open();
+            mTempLock = null;
+        }
+    }
+
+    private void bindGuest(String packageName, String processName, ConditionVariable lock) {
         if (processName == null) {
             processName = packageName;
         }
+        Diagnostics.binding(packageName, processName, getUserId(vuid));
         mTempLock = lock;
+        VDeviceInfo deviceInfo = getDeviceInfo();
         try {
             setupUncaughtHandler();
         } catch (Throwable e) {
@@ -287,11 +308,22 @@ public final class VClientImpl extends IVClient.Stub {
         AppBindData data = new AppBindData();
         InstalledAppInfo info = VirtualCore.get().getInstalledAppInfo(packageName, 0);
         if (info == null) {
-            new Exception("App not exist!").printStackTrace();
-            Process.killProcess(0);
-            System.exit(0);
+            throw new IllegalStateException("Missing installed package during bind");
         }
         data.appInfo = VPackageManager.get().getApplicationInfo(packageName, 0, getUserId(vuid));
+        if (data.appInfo == null) {
+            throw new IllegalStateException("ApplicationInfo unavailable for clone user");
+        }
+        // Keep the main profile (including cookies) in its existing directory.
+        // Chromium forbids concurrent processes sharing that directory on P+.
+        if (Build.VERSION.SDK_INT >= 28 && !processName.equals(data.appInfo.processName)) {
+            try {
+                android.webkit.WebView.setDataDirectorySuffix("secondary_" + getUserId(vuid)
+                        + "_" + android.net.Uri.encode(processName));
+            } catch (RuntimeException unavailable) {
+                Diagnostics.event("WebView profile unavailable", unavailable);
+            }
+        }
         data.processName = processName;
         data.appInfo.processName = processName;
         data.providers = VPackageManager.get().queryContentProviders(processName, getVUid(), PackageManager.GET_META_DATA);
@@ -357,26 +389,16 @@ public final class VClientImpl extends IVClient.Stub {
             InvocationStubManager.getInstance().checkEnv(AppInstrumentation.class);
         }
 
-        ApplicationInfo applicationInfo = LoadedApk.mApplicationInfo.get(data.info);
-        if (Build.VERSION.SDK_INT >= 26 && applicationInfo.splitNames == null) {
-            applicationInfo.splitNames = new String[1];
-        }
 
 
-        boolean enableXposed = VirtualCore.get().isXposedEnabled();
+        boolean enableXposed = Modules.AVAILABLE && VirtualCore.get().isXposedEnabled();
         // On Android 14+ (API 34+), Epic/SandHook may crash due to ART changes.
         // Xposed is disabled by default on API 34+ via auto-created .disable_xposed file.
         // Users can re-enable from Settings at their own risk.
         if (enableXposed) {
             VLog.i(TAG, "Xposed is enabled (API " + Build.VERSION.SDK_INT + ").");
             try {
-                ClassLoader originClassLoader = context.getClassLoader();
-                ExposedBridge.initOnce(context, data.appInfo, originClassLoader);
-                List<InstalledAppInfo> modules = VirtualCore.get().getInstalledApps(0);
-                for (InstalledAppInfo module : modules) {
-                    ExposedBridge.loadModule(module.apkPath, module.getOdexFile().getParent(), module.libPath,
-                            data.appInfo, originClassLoader);
-                }
+                Modules.initialize(context, data.appInfo);
             } catch (Throwable e) {
                 VLog.e(TAG, "Xposed initialization failed (non-fatal)", e);
             }
@@ -384,7 +406,13 @@ public final class VClientImpl extends IVClient.Stub {
             VLog.w(TAG, "Xposed is disable..");
         }
 
-        ClassLoader cl = LoadedApk.getClassLoader.call(data.info);
+        ClassLoader cl;
+        try {
+            cl = LoadedApk.getClassLoader.callWithException(data.info);
+        } catch (Throwable cause) {
+            throw new IllegalStateException("Guest class loader failed", cause);
+        }
+        if (cl == null) throw new IllegalStateException("Missing guest class loader");
         if (BuildCompat.isS()) {
             ClassLoader parent = cl.getParent();
             // Inject android.test.base into parent chain
@@ -411,13 +439,15 @@ public final class VClientImpl extends IVClient.Stub {
                 LoadedApk.mAppComponentFactory.set(data.info, factory);
                 VLog.i(TAG, "Set AppComponentFactory: " + data.appInfo.appComponentFactory);
             } catch (Throwable e) {
+                Diagnostics.event("component factory unavailable", e);
                 VLog.w(TAG, "Failed to set AppComponentFactory: " + data.appInfo.appComponentFactory, e);
             }
         }
 
         if (Build.VERSION.SDK_INT >= 30)
             ApplicationConfig.setDefaultInstance.call(new Object[] { null });
-        mInitialApplication = LoadedApk.makeApplication.call(data.info, false, null);
+        mInitialApplication = GuestFactory.create(LoadedApk.makeApplication, data.info);
+        Diagnostics.event("application attached", null);
 
         // ExposedBridge.patchAppClassLoader(context);
 
@@ -457,6 +487,7 @@ public final class VClientImpl extends IVClient.Stub {
         VirtualCore.get().getComponentDelegate().beforeApplicationCreate(mInitialApplication);
         try {
             mInstrumentation.callApplicationOnCreate(mInitialApplication);
+            Diagnostics.event("application created", null);
             InvocationStubManager.getInstance().checkEnv(HCallbackStub.class);
             if (conflict) {
                 InvocationStubManager.getInstance().checkEnv(AppInstrumentation.class);
@@ -467,17 +498,6 @@ public final class VClientImpl extends IVClient.Stub {
             }
         } catch (Exception e) {
             if (!mInstrumentation.onException(mInitialApplication, e)) {
-                // 1. tell ui that do not need wait use now.
-                if (mUiCallback != null) {
-                    try {
-                        mUiCallback.onOpenFailed(packageName, VUserHandle.myUserId());
-                    } catch (RemoteException ignored) {
-                    }
-                }
-                // 2. tell vams that launch finish.
-                VActivityManager.get().appDoneExecuting();
-
-                // 3. rethrow
                 throw new RuntimeException(
                         "Unable to create application " + (mInitialApplication == null ? " [null application] " : mInitialApplication.getClass().getName())
                                 + ": " + e.toString(), e);
@@ -696,10 +716,8 @@ public final class VClientImpl extends IVClient.Stub {
             Context hostContext = VirtualCore.get().getContext();
             return hostContext.createPackageContext(packageName, Context.CONTEXT_INCLUDE_CODE | Context.CONTEXT_IGNORE_SECURITY);
         } catch (PackageManager.NameNotFoundException e) {
-            e.printStackTrace();
-            VirtualRuntime.crash(new RemoteException());
+            throw new IllegalStateException("Guest package context unavailable", e);
         }
-        throw new RuntimeException();
     }
 
     private Object fixBoundApp(AppBindData data) {
@@ -721,9 +739,11 @@ public final class VClientImpl extends IVClient.Stub {
         try {
             for (ProviderInfo cpi : providers) {
                 try {
-                    ActivityThread.installProvider(mainThread, app, cpi, null);
+                    if (ActivityThread.installProvider(mainThread, app, cpi, null) == null) {
+                        Diagnostics.event("provider installation returned null", null);
+                    }
                 } catch (Throwable e) {
-                    e.printStackTrace();
+                    Diagnostics.event("provider installation failed", e);
                 }
             }
         } finally {
@@ -733,8 +753,9 @@ public final class VClientImpl extends IVClient.Stub {
 
     @Override
     public IBinder acquireProviderClient(ProviderInfo info) {
-        if (mTempLock != null) {
-            mTempLock.block();
+        ConditionVariable binding = mTempLock;
+        if (binding != null && Looper.myLooper() != Looper.getMainLooper()) {
+            binding.block();
         }
         if (!isBound()) {
             VClientImpl.get().bindApplication(info.packageName, info.processName);
@@ -757,6 +778,7 @@ public final class VClientImpl extends IVClient.Stub {
             provider = mirror.android.content.ContentProviderClient.mContentProvider.get(client);
             client.release();
         }
+        if (provider == null) Diagnostics.event("provider binder unavailable", null);
         return provider != null ? provider.asBinder() : null;
     }
 

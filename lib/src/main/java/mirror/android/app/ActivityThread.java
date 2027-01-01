@@ -41,6 +41,7 @@ public class ActivityThread {
     public static RefObject<Application> mInitialApplication;
     public static RefObject<Instrumentation> mInstrumentation;
     public static RefObject<Map<String, WeakReference<?>>> mPackages;
+    public static RefObject<Map> mActivities;
     public static RefObject<Map> mProviderMap;
     @MethodParams({IBinder.class, List.class})
     public static RefMethod<Void> performNewIntents;
@@ -53,11 +54,11 @@ public class ActivityThread {
     // Android 9.0
     public static RefObject<TransactionExecutor> mTransactionExecutor;
 
-    public static Object installProvider(Object mainThread, Context context, ProviderInfo providerInfo, Object holder) {
+    public static Object installProvider(Object mainThread, Context context, ProviderInfo providerInfo, Object holder) throws Throwable {
         if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.ICE_CREAM_SANDWICH_MR1) {
-            return installProvider.call(mainThread, context, holder, providerInfo, false, true);
+            return installProvider.callWithException(mainThread, context, holder, providerInfo, false, true);
         }
-        return installProvider.call(mainThread, context, holder, providerInfo, false, true, true);
+        return installProvider.callWithException(mainThread, context, holder, providerInfo, false, true, true);
     }
 
     public static class ActivityClientRecord {
