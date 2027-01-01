@@ -6,7 +6,7 @@ With JDK 17, Android platforms 30 and 34, Build Tools 30.0.3 and NDK 21.4.707552
 bash gradlew assembleDebug test -Pdiagnostic
 ```
 
-The manual Build Debug APKs workflow has the same diagnostic option. The ARM64 artifact contains the file matching `app/build/outputs/apk/debug/*-arm64-v8a.apk`. This debug build is labeled **Infinity Space Diagnostics** and uses `io.va.exposed64.diagnostics`. It omits legacy Xposed modules and their logging service. The default build keeps the original package name and module integration.
+The manual Build Debug APKs workflow has the same diagnostic option. The ARM64 artifact contains the file matching `app/build/outputs/apk/debug/*-arm64-v8a.apk`. This debug build is labeled **Infinity Space** and uses `io.va.exposed64.diagnostics`. It omits legacy Xposed modules and their logging service. The default build keeps the original package name and module integration.
 
 Install the diagnostic app alongside the original. Do not remove the original, clear data or import live credentials. Create a fresh clone of the same installed version of the affected app. Launch it once and note the time. Reopen the diagnostic launcher and select **Settings → Diagnostics → Export file** or **Copy report**. Review the report before sharing. The system clipboard and any exported files are outside app-private storage.
 
