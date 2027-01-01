@@ -8,8 +8,8 @@ import android.preference.Preference;
 import android.preference.PreferenceFragment;
 import android.preference.PreferenceCategory;
 import android.preference.SwitchPreference;
-import android.support.v7.app.AppCompatActivity;
-import android.support.v7.widget.Toolbar;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 import android.widget.Toast;
 
 import com.lody.virtual.client.core.VirtualCore;
@@ -31,7 +31,6 @@ public class SettingsActivity extends AppCompatActivity {
     private static final String REBOOT_KEY = "settings_reboot";
     private static final String DISABLE_INSTALLER_KEY = "advance_settings_disable_installer";
     private static final String DISABLE_RESIDENT_NOTIFICATION = "advance_settings_disable_resident_notification";
-    private static final String ALLOW_FAKE_SIGNATURE = "advance_settings_allow_fake_signature";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -76,7 +75,6 @@ public class SettingsActivity extends AppCompatActivity {
 
             SwitchPreference disableInstaller = (SwitchPreference) findPreference(DISABLE_INSTALLER_KEY);
             SwitchPreference disableResidentNotification = (SwitchPreference) findPreference(DISABLE_RESIDENT_NOTIFICATION);
-            SwitchPreference allowFakeSignature = (SwitchPreference) findPreference(ALLOW_FAKE_SIGNATURE);
 
             addApp.setOnPreferenceClickListener(preference -> {
                 ListAppActivity.gotoListApp(getActivity());
@@ -152,27 +150,6 @@ public class SettingsActivity extends AppCompatActivity {
                 PreferenceCategory advance = (PreferenceCategory) findPreference(ADVANCE_SETTINGS_KEY);
                 advance.removePreference(disableResidentNotification);
             }
-
-            allowFakeSignature.setOnPreferenceChangeListener((preference, newValue) -> {
-                if (!(newValue instanceof Boolean)) {
-                    return false;
-                }
-
-                boolean on = (boolean) newValue;
-                File flag = getActivity().getFileStreamPath(Constants.FAKE_SIGNATURE_FLAG);
-                if (on) {
-                    boolean success;
-                    try {
-                        success = flag.createNewFile();
-                    } catch (IOException e) {
-                        success = false;
-                    }
-                    return success;
-                } else {
-                    return !flag.exists() || flag.delete();
-                }
-            });
-
         }
 
         @Override
@@ -188,6 +165,7 @@ public class SettingsActivity extends AppCompatActivity {
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == VCommends.REQUEST_SELECT_APP) {
             if (resultCode == RESULT_OK) {
                 finish();

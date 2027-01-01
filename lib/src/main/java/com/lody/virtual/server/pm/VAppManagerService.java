@@ -30,6 +30,7 @@ import com.lody.virtual.server.pm.parser.VPackage;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -205,6 +206,12 @@ public class VAppManagerService extends IAppManager.Stub {
             if ((flags & InstallStrategy.IGNORE_NEW_VERSION) != 0) {
                 res.isUpdate = true;
                 return res;
+            }
+            if (existOne.mSignatures == null) {
+                PackageParserEx.readSignature(existOne);
+            }
+            if (!Arrays.equals(existOne.mSignatures, pkg.mSignatures)) {
+                return InstallResult.makeFailure("Package signing identity changed.");
             }
             if (!canUpdate(existOne, pkg, flags)) {
                 return InstallResult.makeFailure("Can not update the package (such as version downrange).");

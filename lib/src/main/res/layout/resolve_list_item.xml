@@ -48,7 +48,7 @@
             android:id="@+id/text1"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:ellipsize="marquee"
+            android:ellipsize="end"
             android:maxLines="1"
             android:minLines="1"/>
         <!-- Extended activity info to distinguish between duplicate activity names -->
@@ -56,7 +56,7 @@
             android:id="@+id/text2"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:ellipsize="marquee"
+            android:ellipsize="end"
             android:maxLines="1"
             android:minLines="1"
             android:textAppearance="?android:attr/textAppearanceSmall"/>

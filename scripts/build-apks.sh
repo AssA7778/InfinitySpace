@@ -11,7 +11,20 @@ tools="${ANDROID_HOME:?Set ANDROID_HOME}/build-tools/30.0.3"
 build() {
     git rev-parse HEAD
     ./gradlew --version
-    ./gradlew --console=plain --max-workers=3 :lib:testDebugUnitTest :app:assembleDebug
+    ./gradlew --console=plain --max-workers=3 :lib:testDebugUnitTest :app:assembleDebug :app:lintDebug :lib:lintDebug
+    for module in app lib; do
+        tail -n 1 "$module/build/reports/lint-results-debug.txt"
+    done
+    python3 - <<'PYTEST'
+import pathlib
+import xml.etree.ElementTree as ET
+reports = pathlib.Path('lib/build/test-results/testDebugUnitTest')
+tests = [case for f in reports.glob('TEST-*.xml') for case in ET.parse(f).iter('testcase')]
+passed = [case for case in tests if not any(case.find(tag) is not None for tag in ('skipped', 'failure', 'error'))]
+if not passed or len(passed) != len(tests):
+    raise SystemExit('Missing or incomplete test run')
+print(f'{len(passed)} unit tests passed')
+PYTEST
     for target in arm64-v8a universal; do
         apk="app/build/outputs/apk/debug/InfinitySpace-$target.apk"
         echo "Checking $apk"

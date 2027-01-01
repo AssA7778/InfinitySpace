@@ -166,7 +166,7 @@ public class TransactionHandlerProxy extends ClientTransactionHandler {
     }
 
     // Android 16: handleActivityConfigurationChanged(ACR, Configuration, int, ActivityWindowInfo)
-    // Cannot use @Override since compileSdk 30 doesn't have this method
+    // Cannot use @Override since compileSdk 34 doesn't have this method
     public void handleActivityConfigurationChanged(ActivityClientRecord r, Configuration overrideConfig, int displayId, Object activityWindowInfo) {
         try {
             java.lang.reflect.Method m = originalHandler.getClass().getMethod(
@@ -233,7 +233,7 @@ public class TransactionHandlerProxy extends ClientTransactionHandler {
     }
 
     // Android 16: handleAttachSplashScreenView(ACR, SplashScreenViewParcelable, SurfaceControl)
-    // Cannot use @Override since compileSdk 30 doesn't have this method
+    // Cannot use @Override since compileSdk 34 doesn't have this method
     public void handleAttachSplashScreenView(ActivityClientRecord r, Parcelable parcelable, SurfaceControl startingWindowLeash) {
         try {
             java.lang.reflect.Method m = originalHandler.getClass().getMethod(
@@ -400,7 +400,7 @@ public class TransactionHandlerProxy extends ClientTransactionHandler {
     }
 
     // Android 16: handleConfigurationChanged(Configuration, int deviceId)
-    // Cannot use @Override since compileSdk 30 doesn't have this method
+    // Cannot use @Override since compileSdk 34 doesn't have this method
     public void handleConfigurationChanged(Configuration config, int deviceId) {
         try {
             java.lang.reflect.Method m = originalHandler.getClass().getMethod(
@@ -503,7 +503,7 @@ public class TransactionHandlerProxy extends ClientTransactionHandler {
     }
 
     // Android 16: reportRefresh(ActivityClientRecord)
-    // Cannot use @Override since compileSdk 30 doesn't have this method
+    // Cannot use @Override since compileSdk 34 doesn't have this method
     public void reportRefresh(ActivityClientRecord r) {
         try {
             java.lang.reflect.Method m = originalHandler.getClass().getMethod(
@@ -515,7 +515,7 @@ public class TransactionHandlerProxy extends ClientTransactionHandler {
     }
 
     // Android 16: handleWindowContextInfoChanged(IBinder, WindowContextInfo)
-    // Cannot use @Override since compileSdk 30 doesn't have this method
+    // Cannot use @Override since compileSdk 34 doesn't have this method
     public void handleWindowContextInfoChanged(IBinder clientToken, Object info) {
         try {
             java.lang.reflect.Method[] methods = originalHandler.getClass().getMethods();
@@ -531,7 +531,7 @@ public class TransactionHandlerProxy extends ClientTransactionHandler {
     }
 
     // Android 16: handleWindowContextWindowRemoval(IBinder)
-    // Cannot use @Override since compileSdk 30 doesn't have this method
+    // Cannot use @Override since compileSdk 34 doesn't have this method
     public void handleWindowContextWindowRemoval(IBinder clientToken) {
         try {
             java.lang.reflect.Method m = originalHandler.getClass().getMethod(
@@ -543,7 +543,7 @@ public class TransactionHandlerProxy extends ClientTransactionHandler {
     }
 
     // Android 16: prepareRelaunchActivity with ActivityWindowInfo
-    // Cannot use @Override since compileSdk 30 doesn't have this method
+    // Cannot use @Override since compileSdk 34 doesn't have this method
     public ActivityClientRecord prepareRelaunchActivity(IBinder token, List pendingResults,
             List pendingNewIntents, int configChanges, MergedConfiguration config,
             boolean preserveWindow, Object activityWindowInfo) {

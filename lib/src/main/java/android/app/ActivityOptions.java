@@ -1,7 +1,7 @@
 package android.app;
 
 /**
- * Stub for android.app.ActivityOptions to provide inner classes not present in compileSdk 30.
+ * Stub for android.app.ActivityOptions to provide inner classes not present in compileSdk 34.
  * At runtime, the real framework ActivityOptions is used instead.
  * This must be public to shadow the SDK's ActivityOptions in this package.
  *

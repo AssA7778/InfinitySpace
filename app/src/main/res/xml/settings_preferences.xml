@@ -26,13 +26,6 @@
             android:title="@string/advance_settings_hide_settings" />
 
         <SwitchPreference
-            android:defaultValue="false"
-            android:key="advance_settings_allow_fake_signature"
-            android:persistent="true"
-            android:summary="@string/advance_settings_allow_fake_signature_summary"
-            android:title="@string/advance_settings_allow_fake_signature" />
-
-        <SwitchPreference
             android:defaultValue="true"
             android:key="advance_settings_disable_installer"
             android:persistent="true"
