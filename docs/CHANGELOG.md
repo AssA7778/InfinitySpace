@@ -1,5 +1,7 @@
 # Changelog
 
+> **Historical fork notes.** For the current Infinity Space build, see the [Phase 1 audit](PHASE_1_AUDIT.md) and [build guide](BUILD.md). Prior device results, Xposed settings, signing fallbacks, permissions and APK names may no longer apply.
+
 All notable changes to VirtualApp are documented in this file.
 
 ---

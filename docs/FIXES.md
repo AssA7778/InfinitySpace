@@ -1,5 +1,7 @@
 # Android 14-16 (API 34-36) Compatibility Fixes
 
+> **Historical fork notes.** For the current Infinity Space build, see the [Phase 1 audit](PHASE_1_AUDIT.md) and [build guide](BUILD.md). Prior device results, Xposed settings, signing fallbacks, permissions and APK names may no longer apply.
+
 This document details every fix applied to make VirtualApp work on Android 14-16, organized by crash type and subsystem.
 
 ---

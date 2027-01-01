@@ -6,51 +6,20 @@ This document describes the high-level architecture of VirtualApp, the module st
 
 ## Overview
 
-VirtualApp is an Android virtualization engine that creates a sandboxed environment ("virtual space") within a single host APK. Cloned apps run inside this sandbox with their own isolated data, permissions, and identity. It also integrates Xposed module support via the `exposed-core` library.
+Infinity Space loads guest applications into Android processes declared by the host. A virtual UID is an engine identifier. All of these processes run as the host's Android UID.
 
 ```
-┌──────────────────────────────────────────────────────────┐
-│                    Host Process (main)                    │
-│  ┌──────────┐  ┌──────────────┐  ┌────────────────────┐ │
-│  │  Splash  │  │  NewHome     │  │  VAppManagerService │ │
-│  │ Activity │→ │  Activity    │  │  (Package Manager)  │ │
-│  └──────────┘  └──────┬───────┘  └────────┬───────────┘ │
-│                       │                    │              │
-│                ┌──────▼────────────────────▼──────┐      │
-│                │     VirtualCore (Singleton)       │      │
-│                │  - App installation/uninstall     │      │
-│                │  - Process management             │      │
-│                │  - Service registry               │      │
-│                └──────────────┬───────────────────┘      │
-│                               │ IPC (Binder)             │
-├───────────────────────────────┼──────────────────────────┤
-│              Virtual Process (:p0, :p1, ...)             │
-│  ┌────────────────────────────▼──────────────────────┐   │
-│  │              VClientImpl                          │   │
-│  │  - bindApplication (fake identity)                │   │
-│  │  - ClassLoader injection                          │   │
-│  │  - Xposed module loading                          │   │
-│  ├───────────────────────────────────────────────────┤   │
-│  │         Hook Layer (Java + Native)                │   │
-│  │  ┌──────────────┐  ┌──────────────────────────┐   │   │
-│  │  │ MethodProxy  │  │  TransactionHandlerProxy │   │   │
-│  │  │  Stubs (AMS, │  │  (Activity lifecycle     │   │   │
-│  │  │  PMS, Mount) │  │   interception)          │   │   │
-│  │  └──────┬───────┘  └──────────┬───────────────┘   │   │
-│  │         │ Java hooks          │ Transaction hooks  │   │
-│  ├─────────┼─────────────────────┼───────────────────┤   │
-│  │         │    Native Layer (libva++.so)             │   │
-│  │  ┌──────▼─────────────────────▼───────────────┐   │   │
-│  │  │  VMPatch    │  IOUniformer  │  And64Inline  │   │   │
-│  │  │  (JNI hook) │  (path redir) │  (ARM64 hook) │   │   │
-│  │  └─────────────┴──────────────┴───────────────┘   │   │
-│  └───────────────────────────────────────────────────┘   │
-│                      Cloned App                          │
-│              (runs with virtual identity)                 │
-└──────────────────────────────────────────────────────────┘
+Host UI       SplashActivity -> NewHomeActivity -> ListAppFragment / InstallerActivity
+                                      |
+                                VirtualCore + Binder
+                                      |
+Server :x     BinderProvider -> VAppManagerService, VPackageManagerService,
+                               VUserManagerService, VActivityManagerService
+                                      |
+Guest :pN     StubCP -> VClientImpl -> Java and native compatibility layers
+                                      |
+                                Guest application
 ```
-
----
 
 ## Module Structure
 
@@ -64,10 +33,10 @@ The user-facing Android application.
 | `build.gradle` | compileSdk 34, targetSdk 33, applicationId `io.va.exposed64` |
 
 **Key classes:**
-- `XApp` — Application entry point. Auto-disables Xposed on API 34+.
+- `XApp` — Application entry point. Starts VirtualCore before application initialization.
 - `NewHomeActivity` — Main screen showing cloned apps (Material Design, clean grid).
 - `ListAppActivity` — Clone app selection with search/filter.
-- `SettingsActivity` — Settings including Xposed toggle.
+- `SettingsActivity` — App and task management.
 - `SplashActivity` — Launch screen with app icon and branding.
 
 ### `lib/` — Virtual Engine Library
@@ -80,7 +49,7 @@ The core virtualization engine, compiled as an Android library.
 | `src/main/java/android/app/` | AOSP class stubs/proxies (ClientTransactionHandler, etc.) |
 | `src/main/java/mirror/` | Reflection mirror classes for hidden APIs |
 | `src/main/jni/` | Native C/C++ code → `libva++.so` |
-| `build.gradle` | compileSdk 30, targetSdk 22, NDK 21.4.7075529 |
+| `build.gradle` | compileSdk 34, targetSdk 33, NDK 21.4.7075529 |
 
 ### `lib/src/main/jni/` — Native Code
 
@@ -91,16 +60,6 @@ The core virtualization engine, compiled as an Android library.
 | `Jni/` | `VAJni.cpp` (JNI bridge, native method registration) |
 | `Substrate/` | Cydia Substrate (x86/ARM32 hooking) |
 | `fb/` | Facebook JNI (fbjni) helper library |
-
-### `launcher/` — Custom Launcher
-
-A modified AOSP Launcher3 used as the home screen inside the virtual space.
-
-### `app-plugin/` — Plugin Support
-
-Plugin APK loading infrastructure for extending VirtualApp.
-
----
 
 ## Key Subsystems
 
@@ -121,7 +80,7 @@ Plugin APK loading infrastructure for extending VirtualApp.
 1. `bindApplication()` — fakes `ApplicationInfo`, package name, UID for the cloned app
 2. Loads the app's ClassLoader and replaces the context
 3. Injects hook stubs (see below)
-4. Optionally loads Xposed modules via `ExposedBridge`
+4. Starts the guest application in its assigned virtual user context.
 
 ### 3. Hook Layer (Java)
 
@@ -157,54 +116,17 @@ Each system service (`ActivityManager`, `PackageManager`, `StorageManager`, etc.
 
 Uses direct syscalls (`syscall(__NR_newfstatat, ...)` on 64-bit, `syscall(__NR_fstatat64, ...)` on 32-bit) in hook implementations to avoid recursive hooking.
 
-### 6. Xposed Integration
+## Process model and data layout
 
-Built on `me.weishu.exposed:exposed-core:0.8.1` with Epic for ART method hooking:
+Android starts the declared host processes through the normal application lifecycle. The main process owns the UI, `:x` hosts services, and `:p0` through `:p49` are reusable process slots. Slots are allocated by guest process name and virtual UID. The number of logical installations is independent of slot count. See [the audit](PHASE_1_AUDIT.md) for the low-slot kill-all policy.
 
-1. `XApp` checks `.disable_xposed` file at startup
-2. `VClientImpl.bindApplication()` loads Xposed modules if enabled
-3. `ExposedBridge.initOnce()` initializes the bridge
-4. Each installed module's APK is loaded and its entry class instantiated
+Under the host data directory, VEnvironment uses the following paths.
 
-On Android 14+, this is auto-disabled due to Epic/SandHook incompatibility with ART changes.
+| Path | Scope |
+| --- | --- |
+| `virtual/data/app/<pkg>/` | Shared package code, native libraries and metadata |
+| `virtual/data/user/<userId>/<pkg>/` | Per-user guest data, with a link to shared libraries |
+| `virtual/opt/` | Optimized code cache |
+| `virtual/vsdcard/<userId>/` | Internal fallback for the virtual SD card |
 
----
-
-## Process Model
-
-VirtualApp uses a multi-process architecture:
-
-| Process | Role |
-|---------|------|
-| Main process | Host UI, `VAppManagerService`, system services |
-| `:x` | Server process for IPC handling |
-| `:p0` through `:p9` | Virtual app processes (one per cloned app) |
-
-Each `:pN` process:
-1. Is forked from the main app process (not Zygote)
-2. Has `VClientImpl` injected early in `Application.attachBaseContext()`
-3. Gets all Binder proxies replaced with VirtualApp stubs
-4. Runs the cloned app's code with a faked identity
-
----
-
-## Data Layout
-
-```
-/data/user/0/io.va.exposed64/
-├── virtual/
-│   ├── data/
-│   │   ├── app/                    # Installed APKs
-│   │   │   ├── ma.dexter/
-│   │   │   │   └── base.apk
-│   │   │   └── com.cpuid.cpu_z/
-│   │   │       └── base.apk
-│   │   ├── data/                   # App private data
-│   │   │   ├── ma.dexter/
-│   │   │   └── com.cpuid.cpu_z/
-│   │   └── user/                   # Multi-user data
-│   └── setting/                    # Package settings cache
-└── files/
-    ├── .disable_xposed             # Xposed disable flag
-    └── .xposed_api34_checked       # One-time API 34 check flag
-```
+VClientImpl attempts external path redirection, with explicit public-directory exceptions. The virtual SD card is shared within each virtual user. Package-specific external data uses a separate root with fallback locations. These are compatibility mechanisms with documented isolation gaps.
