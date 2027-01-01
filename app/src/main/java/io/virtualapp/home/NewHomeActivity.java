@@ -5,13 +5,8 @@ import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
-import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
-import android.os.PowerManager;
-import android.preference.PreferenceManager;
 import android.support.design.widget.FloatingActionButton;
 import android.support.v7.app.AppCompatActivity;
 import android.support.v7.widget.GridLayoutManager;
@@ -38,7 +33,6 @@ import io.virtualapp.settings.SettingsActivity;
 
 public class NewHomeActivity extends AppCompatActivity {
 
-    private static final String SHOW_DOZE_ALERT_KEY = "SHOW_DOZE_ALERT_KEY";
     private static final String TAG = NewHomeActivity.class.getSimpleName();
     private Handler mUiHandler;
 
@@ -229,7 +223,6 @@ public class NewHomeActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         loadApps();
-        alertForDoze();
     }
 
     @Override
@@ -285,47 +278,6 @@ public class NewHomeActivity extends AppCompatActivity {
         boolean result = LoadingActivity.launch(this, packageName, usedId);
         if (!result) {
             throw new ActivityNotFoundException("can not launch activity for: " + intent);
-        }
-    }
-
-    private void alertForDoze() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
-            return;
-        }
-        PowerManager powerManager = (PowerManager) getSystemService(POWER_SERVICE);
-        if (powerManager == null) {
-            return;
-        }
-        boolean showAlert = PreferenceManager.getDefaultSharedPreferences(this).getBoolean(SHOW_DOZE_ALERT_KEY, true);
-        if (!showAlert) {
-            return;
-        }
-        if (!powerManager.isIgnoringBatteryOptimizations(getPackageName())) {
-            mUiHandler.postDelayed(() -> {
-                try {
-                    new AlertDialog.Builder(this)
-                            .setTitle(R.string.alert_for_doze_mode_title)
-                            .setMessage(R.string.alert_for_doze_mode_content)
-                            .setPositiveButton(R.string.alert_for_doze_mode_yes, (dialog, which) -> {
-                                try {
-                                    startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                                            Uri.parse("package:" + getPackageName())));
-                                } catch (Throwable e) {
-                                    try {
-                                        startActivity(new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
-                                    } catch (Throwable ex) {
-                                        PreferenceManager.getDefaultSharedPreferences(this)
-                                                .edit().putBoolean(SHOW_DOZE_ALERT_KEY, false).apply();
-                                    }
-                                }
-                            })
-                            .setNegativeButton(R.string.alert_for_doze_mode_no, (dialog, which) ->
-                                    PreferenceManager.getDefaultSharedPreferences(this)
-                                            .edit().putBoolean(SHOW_DOZE_ALERT_KEY, false).apply())
-                            .show();
-                } catch (Throwable ignored) {
-                }
-            }, 1500);
         }
     }
 }

@@ -7,32 +7,9 @@
         android:summary="@string/settings_add_app_summary"
         android:title="@string/add_app" />
 
-    <Preference
-        android:key="settings_module_manage"
-        android:persistent="false"
-        android:summary="@string/settings_module_manage_summary"
-        android:title="@string/settings_module_manage" />
-
-    <Preference
-        android:key="settings_plugin_recommend"
-        android:persistent="false"
-        android:title="@string/settings_plugin_recommend" />
-
     <PreferenceCategory
         android:key="settings_advance"
         android:title="@string/settings_advance">
-
-        <Preference
-            android:key="advance_settings_install_gms"
-            android:persistent="false"
-            android:title="@string/advance_settings_install_gms"/>
-
-        <SwitchPreference
-            android:defaultValue="false"
-            android:key="advance_settings_disable_xposed"
-            android:persistent="true"
-            android:summary="@string/advance_settings_disable_xposed_summary"
-            android:title="@string/advance_settings_disable_xposed" />
 
         <SwitchPreference
             android:defaultValue="false"
@@ -56,7 +33,7 @@
             android:title="@string/advance_settings_allow_fake_signature" />
 
         <SwitchPreference
-            android:defaultValue="false"
+            android:defaultValue="true"
             android:key="advance_settings_disable_installer"
             android:persistent="true"
             android:summary="@string/advance_settings_disable_installer_summary"

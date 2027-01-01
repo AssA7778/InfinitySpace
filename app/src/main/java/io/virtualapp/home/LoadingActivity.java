@@ -37,7 +37,7 @@ import io.virtualapp.abs.ui.VUiKit;
 import io.virtualapp.home.models.PackageAppData;
 import io.virtualapp.home.repo.PackageAppDataStorage;
 import io.virtualapp.widgets.EatBeansView;
-import jonathanfinerty.once.Once;
+
 
 /**
  * @author Lody
@@ -249,15 +249,15 @@ public class LoadingActivity extends VActivity {
                 // 提示用户，targetSdkVersion < 23 无法使用运行时权限
                 Log.i(TAG, "can not use runtime permission, you must grant all permission, otherwise the app may not work!");
 
-                final String tag = "permission_tips_" + appModel.packageName.replaceAll("\\.", "_");
+                final String tag = "permission_tips_" + userToLaunch + "_" + appModel.packageName;
                 // TODO find a device figuring out why some permissions are not detected.
-                if (!Once.beenDone(tag)) {
+                if (!getPreferences(MODE_PRIVATE).getBoolean(tag, false)) {
                     AlertDialog alertDialog = new AlertDialog.Builder(this, R.style.Theme_AppCompat_DayNight_Dialog_Alert)
                             .setTitle(android.R.string.dialog_alert_title)
                             .setMessage(getResources().getString(R.string.permission_denied_tips_content, appModel.name))
                             .setPositiveButton(R.string.permission_tips_confirm, (dialog, which) -> {
                                 finish();
-                                Once.markDone(tag);
+                                getPreferences(MODE_PRIVATE).edit().putBoolean(tag, true).apply();
                                 launchActivityWithDelay(intentToLaunch, userToLaunch);
                             })
                             .create();
