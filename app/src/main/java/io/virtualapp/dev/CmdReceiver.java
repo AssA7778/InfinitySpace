@@ -28,6 +28,7 @@ import io.virtualapp.home.LoadingActivity;
  * Usage:
  *   adb shell am broadcast -a io.va.exposed64.CMD --es cmd <command> [--es pkg <package>] [--es uid <userId>]
  *
+ * Launch, kill, clear and uninstall target virtual user 0 unless --es uid is supplied.
  * Commands:
  *   clone   <pkg>  — Clone an app from host into VirtualApp
  *   launch  <pkg>  — Launch an already-cloned app (optional --es uid <userId>)
@@ -77,7 +78,16 @@ public class CmdReceiver extends BroadcastReceiver {
         int userId = 0;
         String uid = intent.getStringExtra("uid");
         if (!TextUtils.isEmpty(uid)) {
-            try { userId = Integer.parseInt(uid); } catch (NumberFormatException ignored) {}
+            try {
+                userId = Integer.parseInt(uid);
+            } catch (NumberFormatException invalid) {
+                report(context, "ERROR: invalid virtual user");
+                return;
+            }
+            if (userId < 0) {
+                report(context, "ERROR: invalid virtual user");
+                return;
+            }
         }
 
         Log.i(TAG, "CMD=" + cmd + " PKG=" + pkg + " UID=" + userId);
@@ -99,20 +109,20 @@ public class CmdReceiver extends BroadcastReceiver {
                 cmdList(context);
                 break;
             case "kill":
-                cmdKill(context, pkg);
+                cmdKill(context, pkg, userId);
                 break;
             case "killall":
             case "reboot":
                 cmdReboot(context);
                 break;
             case "uninstall":
-                cmdUninstall(context, pkg);
+                cmdUninstall(context, pkg, userId);
                 break;
             case "check":
                 cmdCheck(context, pkg);
                 break;
             case "clear":
-                cmdClear(context, pkg);
+                cmdClear(context, pkg, userId);
                 break;
             case "gms":
                 cmdGms(context);
@@ -165,7 +175,10 @@ public class CmdReceiver extends BroadcastReceiver {
             report(context, "NOT_CLONED: " + pkg);
             return;
         }
-        LoadingActivity.launch(context, pkg, userId);
+        if (!LoadingActivity.launch(context, pkg, userId)) {
+            report(context, "LAUNCH_FAILED: " + pkg);
+            return;
+        }
         report(context, "LAUNCHING: " + pkg + " (user=" + userId + ")");
     }
 
@@ -228,7 +241,7 @@ public class CmdReceiver extends BroadcastReceiver {
     }
 
     // ── kill ───────────────────────────────────────────────────
-    private void cmdKill(Context context, String pkg) {
+    private void cmdKill(Context context, String pkg, int userId) {
         if (TextUtils.isEmpty(pkg)) {
             report(context, "ERROR: kill requires --es pkg <package>");
             return;
@@ -237,7 +250,7 @@ public class CmdReceiver extends BroadcastReceiver {
             report(context, "NOT_CLONED: " + pkg);
             return;
         }
-        VirtualCore.get().killApp(pkg, 0);
+        VirtualCore.get().killApp(pkg, userId);
         report(context, "KILLED: " + pkg);
     }
 
@@ -248,7 +261,7 @@ public class CmdReceiver extends BroadcastReceiver {
     }
 
     // ── uninstall ──────────────────────────────────────────────
-    private void cmdUninstall(Context context, String pkg) {
+    private void cmdUninstall(Context context, String pkg, int userId) {
         if (TextUtils.isEmpty(pkg)) {
             report(context, "ERROR: uninstall requires --es pkg <package>");
             return;
@@ -257,7 +270,7 @@ public class CmdReceiver extends BroadcastReceiver {
             report(context, "NOT_CLONED: " + pkg);
             return;
         }
-        boolean ok = VirtualCore.get().uninstallPackage(pkg);
+        boolean ok = VirtualCore.get().uninstallPackageAsUser(pkg, userId);
         report(context, ok ? "UNINSTALLED: " + pkg : "UNINSTALL_FAILED: " + pkg);
     }
 
@@ -272,7 +285,7 @@ public class CmdReceiver extends BroadcastReceiver {
     }
 
     // ── clear ──────────────────────────────────────────────────
-    private void cmdClear(Context context, String pkg) {
+    private void cmdClear(Context context, String pkg, int userId) {
         if (TextUtils.isEmpty(pkg)) {
             report(context, "ERROR: clear requires --es pkg <package>");
             return;
@@ -281,7 +294,7 @@ public class CmdReceiver extends BroadcastReceiver {
             report(context, "NOT_CLONED: " + pkg);
             return;
         }
-        boolean ok = VirtualCore.get().clearPackage(pkg);
+        boolean ok = VirtualCore.get().clearPackageAsUser(userId, pkg);
         report(context, ok ? "CLEARED: " + pkg : "CLEAR_FAILED: " + pkg);
     }
 
